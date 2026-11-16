@@ -1,0 +1,7 @@
+<?php
+declare(strict_types=1);
+function send_smtp_message(array $config,string $to,string $plain,string $html): bool {
+ require_once __DIR__.'/../vendor/phpmailer/Exception.php';require_once __DIR__.'/../vendor/phpmailer/PHPMailer.php';require_once __DIR__.'/../vendor/phpmailer/SMTP.php';
+ try{$host=(string)($config['host']??'smtp.majordomo.ru');$port=(int)($config['port']??465);$user=(string)($config['username']??'');$from=(string)($config['from']??$user);$password=(string)($config['password']??'');if(!in_array($port,[465,587],true)||preg_match('/[\r\n]/',$host)||!filter_var($user,FILTER_VALIDATE_EMAIL)||$from!==$user||$password==='')return false;
+ $mail=new PHPMailer\PHPMailer\PHPMailer(true);$mail->isSMTP();$mail->Host=$host;$mail->Port=$port;$mail->SMTPAuth=true;$mail->Username=$user;$mail->Password=$password;$mail->SMTPSecure=$port===465?PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS:PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;$mail->SMTPOptions=['ssl'=>['verify_peer'=>true,'verify_peer_name'=>true,'allow_self_signed'=>false]];$mail->Timeout=15;$mail->SMTPDebug=0;$mail->CharSet='UTF-8';$mail->Encoding='base64';$mail->setFrom($from,'Библиотека Агни Йоги');$mail->Sender=$from;$mail->addAddress($to);$mail->Subject='Код входа в библиотеку';$mail->isHTML(true);$mail->Body=$html;$mail->AltBody=$plain;return $mail->send();}catch(Throwable $error){error_log('AY: authenticated SMTP delivery failed');return false;}
+}
