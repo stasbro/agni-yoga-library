@@ -1,0 +1,29 @@
+DirectoryIndex index.html
+Options -Indexes
+ErrorDocument 404 /ay/404.html
+ErrorDocument 403 /ay/403.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule (^|/)\. - [F]
+</IfModule>
+
+# Deployment archives, databases and transfer files are never public content.
+<FilesMatch "(?i)(^\.|\.(?:zip|tar|gz|sql|sqlite3?|db|key|pem|log|aybak|bak)$|(?:smtp|telegram)-(?:config-)?transfer.*\.php$)">
+Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "same-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+Header always set Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+
+<FilesMatch "\.html$">
+Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
+<Files "sw.js">
+Header set Cache-Control "no-cache, must-revalidate"
+</Files>
+</IfModule>
