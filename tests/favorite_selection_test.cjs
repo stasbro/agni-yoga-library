@@ -1,0 +1,10 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const source=fs.readFileSync(require('path').join(__dirname,'../dist/favorites.js'),'utf8');
+const code=source.slice(source.indexOf('function openFavoriteTextMenu('),source.indexOf('function refreshFavoriteCard('));
+const first={start:0,end:6,quote:'Привет',rect:{left:0,bottom:20}},full={start:0,end:24,quote:'Привет Искателям! Идущим.',rect:{left:0,bottom:40}};full.end=full.quote.length;
+let selected=first,actions,before,saved,comment;
+const context=vm.createContext({favoriteSelection:()=>selected,favoriteAnnotations:()=>[],showFavoriteMenu:(entries,x,y,selection,callback)=>{actions=entries;before=callback},editFavoriteComment:(item,a)=>comment=a,updateFavoritePersonal:(item,data)=>{saved=data;return true},refreshFavoriteCard:()=>{},favoriteId:()=> 'test',status:()=>{}});
+vm.runInContext(code,context);context.card={getBoundingClientRect:()=>({left:0,bottom:20})};context.item={};
+vm.runInContext('openFavoriteTextMenu(card,item)',context);selected=full;before();selected=null;actions.find(a=>a.icon==='comment').run();assert.strictEqual(comment.quote,full.quote);assert.strictEqual(comment.end,full.end);
+selected=first;vm.runInContext('openFavoriteTextMenu(card,item)',context);selected=full;before();selected=null;actions.find(a=>a.icon==='highlight').run();assert.strictEqual(saved.annotations[0].quote,full.quote);assert.strictEqual(saved.annotations[0].end,full.end);
+console.log('PASS: comment and highlight use the full current selection, even when the menu opened on one word');

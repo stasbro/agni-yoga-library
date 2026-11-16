@@ -1,0 +1,13 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+const root=path.join(__dirname,'../dist'),book=JSON.parse(fs.readFileSync(path.join(root,'catalog.json'),'utf8')).find(b=>b.id===85);
+const context=vm.createContext({book,esc:s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))});
+vm.runInContext(fs.readFileSync(path.join(root,'archive-notebooks.js'),'utf8'),context);
+const html=vm.runInContext('archiveNotebook327Card(book,false)',context);
+assert(!html.includes('Номер Урусвати'));assert(!html.includes('Музейный PDF'));assert(!html.includes('<svg'));
+const labels=['Скан в музее Востока','Скачать документом','На форуме'];
+assert(labels.every((label,i)=>html.indexOf(label)>-1&&(i===0||html.indexOf(label)>html.indexOf(labels[i-1]))));
+assert(html.includes('https://urusvati.group/viewtopic.php?t=287'));assert(html.includes('download>Скачать документом'));
+assert(html.indexOf('archive-credit')>html.indexOf('archive-editorial'));assert(html.indexOf('archive-credit')<html.indexOf('archive-links'));
+context.book=JSON.parse(JSON.stringify(book));context.book.archive.description='<img src=x onerror=alert(1)>';
+assert(!vm.runInContext('archiveNotebook327Card(book,false)',context).includes('<img'));
+console.log('PASS: notebook card has ordered icon-free source links, credit above buttons and escaped text');
