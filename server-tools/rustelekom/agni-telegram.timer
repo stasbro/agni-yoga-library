@@ -1,0 +1,13 @@
+[Unit]
+Description=Publish at 11:00 and 19:00 Moscow time
+
+[Timer]
+OnCalendar=*-*-* 11:00:00 Europe/Moscow
+OnCalendar=*-*-* 19:00:00 Europe/Moscow
+AccuracySec=1s
+RandomizedDelaySec=0
+Persistent=false
+Unit=agni-telegram.service
+
+[Install]
+WantedBy=timers.target
