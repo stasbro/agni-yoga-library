@@ -14,7 +14,7 @@ Read `PROJECT_MAP.md` first. It maps features to their source files; do not recu
 
 Use Git status/diff to see what changed. For a UI task start with its mapped JS file and relevant CSS selectors. For content imports start with the importer and one target JSON. For auth/sync start with the client and matching PHP/Python service. Avoid whole-repo reads and repeated full test runs without a new reason.
 
-Graphify is not connected yet. Once connected, query the relevant symbols with a small context budget; use outlines before definition bodies. Compare the graph's indexed commit with HEAD, and inspect working-tree changes locally. Never treat a stale graph as current source.
+Graphify is connected to private `stasbro/agni-yoga-library`. Query the relevant symbols with a small context budget; use outlines before definition bodies. Compare the graph's indexed commit with HEAD, and inspect working-tree changes locally. Never treat a stale graph as current source.
 
 ## Checks and local preview
 
@@ -24,4 +24,6 @@ Graphify is not connected yet. Once connected, query the relevant symbols with a
 - Notebook importer reads the two local DOCX sources; see its file paths before running it. Building reading pages requires local book JSON and assets, which are not in the source-only repository.
 - Preserve numeric notebook page URLs, note positions/colours, favourite formatting, and account ownership guards.
 
-Changes stay local unless deployment is requested. Deployment uses `server-tools/build_release.py` and excludes scans by default; never package the project root, `.git`, personal data or private configuration.
+Changes stay local unless deployment is requested. Deployment uses `server-tools/build_release.py` and always excludes scans and PDF files; never package the project root, `.git`, personal data or private configuration.
+
+The initial GitHub snapshot `3ab5a5d` is byte-identical to local `f89324a`; web upload created a separate history. See ignored `SOURCE_UPLOAD_VERIFICATION.json` for the verified mapping. Read changed files locally until the remote index is refreshed.

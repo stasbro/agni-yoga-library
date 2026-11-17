@@ -3,7 +3,7 @@ import json,re,html,hashlib
 from safe_markup import safe_reading_html
 from pathlib import Path
 from urllib.parse import quote
-ROOT=Path(__file__).resolve().parent;DIST=ROOT/'dist';BASE='https://dalekozashli.ru/ay/';VERSION='20261117-3'
+ROOT=Path(__file__).resolve().parent;DIST=ROOT/'dist';BASE='https://dalekozashli.ru/ay/';VERSION='20261117-5'
 SLUGS={67:'zov',68:'ozarenie',69:'obshchina',70:'agni-yoga',71:'bespredelnost-1',72:'bespredelnost-2',73:'ierarkhiya',74:'serdtse',75:'mir-ognennyi-1',76:'mir-ognennyi-2',77:'mir-ognennyi-3',78:'aum',79:'bratstvo',80:'nadzemnoe-1',81:'nadzemnoe-2',82:'nadzemnoe-3',84:'tetrad-278',85:'tetrad-327',83:'pisma-makhatm',65:'kriptogrammy-vostoka',64:'osnovy-buddizma',41:'naputstvie-vozhdyu'}
 def dump(path,value):path.parent.mkdir(parents=True,exist_ok=True);path.write_text(json.dumps(value,ensure_ascii=False,separators=(',',':')))
 def esc(v):return html.escape(str(v),quote=True)
@@ -22,7 +22,7 @@ def archive_card(book,reading=True):
 def archive_card_327(book,reading=True):
  a=book['archive'];title=f'<a href="books/tetrad-327/intro-3/" aria-label="Читать тетрадь № 327">Тетрадь № 327</a>' if reading else 'Тетрадь № 327'
  editorial=''.join('<p>'+esc(text).replace('– А.В.','<em>– А.В.</em>')+'</p>' for text in a.get('editorial',[]))
- return f'<article class="archive-notebook-card" data-notebook="327"><h3>{title}</h3><p class="archive-date">1929–1930; 1934 · датировка по имени исходного файла</p><div class="archive-tags"><span>Московский корпус</span><span>Рукопись</span><span>{a["spreads"]} разворотов</span></div><p>{esc(a["description"])}</p><div class="archive-editorial">{editorial}</div><p class="archive-credit">{esc(a["transcription"])}. Редакция: {esc(a["editor"])}, {esc(a["edition"])}.</p><div class="archive-links"><a href="{esc(a["pdf"])}" target="_blank" rel="noopener noreferrer">Скан в музее Востока</a><a href="{esc(a["docx"])}" download>Скачать документом</a><a href="{esc(a["forum"])}" target="_blank" rel="noopener noreferrer">На форуме</a></div></article>'
+ return f'<article class="archive-notebook-card" data-notebook="327"><h3>{title}</h3><p class="archive-date">1929–1930; 1934 · датировка по имени исходного файла</p><div class="archive-tags"><span>Московский корпус</span><span>Рукопись</span><span>{a["spreads"]} разворотов</span></div><p>{esc(a["description"])}</p><hr class="archive-description-divider"><div class="archive-editorial">{editorial}</div><p class="archive-credit">{esc(a["transcription"])}. Редакция: {esc(a["editor"])}, {esc(a["edition"])}.</p><div class="archive-links"><a href="{esc(a["pdf"])}" target="_blank" rel="noopener noreferrer">Скан в музее Востока<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M21 3l-10 10M10 4H4v17h17v-6"/></svg></a><a href="{esc(a["docx"])}" download>Скачать документом<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></a><a href="{esc(a["forum"])}" target="_blank" rel="noopener noreferrer">На форуме<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7M21 3l-10 10M10 4H4v17h17v-6"/></svg></a></div></article>'
 
 def main():
  template=(ROOT/'templates/app.html').read_text();template=re.sub(r'202611\d{2}-\d+(?:-local)?',VERSION,template);catalog=json.loads((DIST/'catalog.json').read_text());books={};pages=[];searchdir=DIST/'data/search';searchdir.mkdir(exist_ok=True)
@@ -44,7 +44,7 @@ def main():
    if pos+1<len(order):nav+=f'<a href="books/{bookslug}/{parts[order[pos+1]]}/">{esc(label(rows[order[pos+1]],order[pos+1]))} →</a>'
    nav+='</nav>'
    metadata=('<details class="archive-reader-info"><summary>О тетради · № '+esc(book['archive']['archiveNumber'])+'</summary>'+archive_card(book,False)+'</details>') if book.get('kind')=='archive-notebook' else ''
-   if bid==85:metadata='<details class="archive-reader-info archive-reader-info-327"><summary><span class="archive-info-toggle" aria-hidden="true"><svg class="archive-info-dots" viewBox="0 0 12 2"><circle cx="1" cy="1" r="1"/><circle cx="6" cy="1" r="1"/><circle cx="11" cy="1" r="1"/></svg><svg class="archive-info-cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></span><span>О тетради № 327</span></summary>'+archive_card(book,False)+'</details>'
+   if bid==85:metadata='<details class="archive-reader-info archive-reader-info-327"><summary><span class="archive-info-toggle" aria-hidden="true"><svg class="archive-info-dots" viewBox="0 0 12 2"><circle cx="1" cy="1" r="1"/><circle cx="6" cy="1" r="1"/><circle cx="11" cy="1" r="1"/></svg><svg class="archive-info-cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></span><span>О тетради</span></summary>'+archive_card(book,False)+'</details>'
    content=f'<div class="book-heading"><h1>{esc("Тетради Урусвати" if book.get("kind")=="archive-notebook" else book["title"])}</h1></div>{metadata}<article id="content"><h2 class="paragraph-meta-label">{esc(heading)}{", "+esc(date) if date else ""}</h2><div class="text rich-text">{body}</div>{nav}</article>'
    pages.append((path,f'#read/{bid}/{i}',title,text,content,'reader archive-reader-327' if bid==85 else 'reader',book))
  ur=json.loads((DIST/'data/urusvati.json').read_text());letters=ur.get('letters',{});cards=ur.get('cards',[])
@@ -95,7 +95,7 @@ def main():
   if title=='Другие книги':home+='<hr class="library-divider">'
   elif title!='Учение':home+='<h2>'+title+'</h2>'
   home+='<div class="catalog">'+''.join(f'<a class="book" href="books/{books[str(b["id"])]["slug"]}/{books[str(b["id"])]["parts"][books[str(b["id"])]["first"]]}/">{esc(b.get("homeLabel") or b["title"])}</a>' for b in group)+'</div>'
- home+='<h2>Тетради Урусвати</h2><div class="archive-notebooks">'+''.join(archive_card(b) for b in catalog if b.get('kind')=='archive-notebook')+'</div><div class="catalog"><a class="book" href="worlds/international-politics/page/1/">Миры земные и Тонкие</a></div>'
+ home+='<h2>Тетради Урусвати</h2><div class="catalog urusvati-books"><a class="book" href="books/tetrad-327/intro-3/">Тетрадь № 327</a><a class="book" href="worlds/international-politics/page/1/">Миры земные и Тонкие</a></div>'
  (DIST/'index.html').write_text(page_html('','#','Библиотека Агни Йоги — книги Учения, Грани и Письма Махатм','Читайте книги Агни Йоги, Грани, Письма Махатм и тетради Урусвати.',home,'home'))
  for path,route,title in [('offline/','#offline','Книги без интернета'),('favorites/','#favorites','Избранное'),('search/','#search//1/all','Поиск по книгам')]:
   target=DIST/path/'index.html';target.parent.mkdir(exist_ok=True);target.write_text(page_html(path,route,title,'',f'<h1>{title}</h1><p>Для поиска и личной библиотеки включите JavaScript.</p>','',noindex=True))

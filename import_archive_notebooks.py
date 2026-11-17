@@ -74,6 +74,9 @@ def import_doc(path,number,meta):
      display_title=re.sub(r'^Разворот\s+(\d+).*',r'Разворот #\1',title)
      markup=re.sub(r'^<p class="source-spread">.*?</p>','',markup,count=1)
     markup=re.sub(r'<p class="source-spread">Разворот\s+(\d+)[^<]*</p>',r'<p class="source-spread">Разворот #\1</p>',markup)
+   if number=='327':
+    markup=markup.replace('Ниведиты</span></p><p><span class="docx-indigo">о</span>','Ниведиты</span> <span class="docx-indigo">о</span>')
+    plain=plain.replace('Ниведиты\n\nо','Ниведиты о')
    rows.append({'title':display_title,'displayTitle':display_title,'tocTitle':display_title,'omitFromReader':number=='327' and i<2,'tocTitleExact':True,'section':True,'navLabel':str(i+1),'url':f'archive-notebook:{number}:{i}','text':html.unescape(plain),'html':markup,'notes':[notes[n] for n in dict.fromkeys(record_notes)],'spread':spread});current=[];record_notes=[]
   for child in body:
    if child.tag not in (W+'p',W+'tbl'):continue
