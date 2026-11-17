@@ -1,6 +1,6 @@
 /* Local Urusvati excerpts and the notebook pages referenced by them. */
 let urusvatiDataPromise;
-function urusvatiData(){return urusvatiDataPromise||(urusvatiDataPromise=fetch('data/urusvati.json?v=20261112-1').then(r=>{if(!r.ok)throw Error('urusvati');return r.json()}).catch(e=>{urusvatiDataPromise=null;throw e}))}
+function urusvatiData(){return urusvatiDataPromise||(urusvatiDataPromise=fetch('data/urusvati.json?v=20261117-5').then(r=>{if(!r.ok)throw Error('urusvati');return r.json()}).catch(e=>{urusvatiDataPromise=null;throw e}))}
 let urusvatiState=null;
 const URUSVATI_PAGE_SIZE=5;
 function urusvatiPageUrl(page){return '#worlds-page/157/'+page}

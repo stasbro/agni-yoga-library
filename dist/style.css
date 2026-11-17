@@ -214,3 +214,17 @@ button.note-trigger.note-number:hover,button.note-trigger.note-number[aria-expan
 .annotation-close{display:flex;align-items:center;justify-content:center;padding:4px}.annotation-close svg{width:20px;height:20px;stroke-width:1.5;fill:none}
 @media(max-width:799px){.archive-notebook-card[data-notebook="327"]{padding:20px}.archive-notebook-card[data-notebook="327"] .archive-links a{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.archive-info-toggle,.archive-info-toggle svg{transition:none}}
+
+/* Notebook source panel shares the disclosure capsule's quiet surface. */
+.archive-notebook-card[data-notebook="327"]{background:#e8e6dc;border:1px solid #dedcd1}
+.archive-notebook-card[data-notebook="327"] .archive-description-divider{border:0;border-top:1px solid #d1cfc3;margin:20px 0}
+.archive-notebook-card[data-notebook="327"] .archive-links{gap:12px}
+.archive-notebook-card[data-notebook="327"] .archive-links a{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:40px;padding:10px 20px;font-size:14px;line-height:20px;border:0;border-radius:12px;background:#dedcd1;text-decoration:none}
+.archive-notebook-card[data-notebook="327"] .archive-links a:hover{background:#d1cfc3}
+.archive-notebook-card[data-notebook="327"] .archive-links svg{width:18px;height:18px;flex:none;stroke-width:1.5}
+.dark .archive-notebook-card[data-notebook="327"]{background:var(--panel);border-color:var(--border)}
+.dark .archive-notebook-card[data-notebook="327"] .archive-description-divider{border-color:var(--border)}
+.dark .archive-notebook-card[data-notebook="327"] .archive-links a{background:#47473f;color:var(--fg)}
+.dark .archive-notebook-card[data-notebook="327"] .archive-links a:hover{background:#52524a}
+.archive-reader-info-327[open] .archive-info-toggle{background:#e8e6dc;border-color:#dedcd1;color:#3d3d3a}.dark .archive-reader-info-327[open] .archive-info-toggle{background:var(--panel);border-color:var(--border);color:var(--fg)}
+.archive-notebook-card[data-notebook="327"] .archive-links a{min-height:28px;padding:4px 12px 4px 16px;font-size:13px;line-height:20px;gap:4px;border-radius:8px}.archive-notebook-card[data-notebook="327"] .archive-links svg{width:20px;height:20px;stroke-width:1.2}
