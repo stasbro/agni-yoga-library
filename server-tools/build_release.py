@@ -24,7 +24,7 @@ def public_files(directory=PUBLIC, include_scans=False):
             raise ValueError('Private or temporary file in public directory: ' + str(relative))
         if any(part.startswith('.') and part != '.htaccess' for part in relative.parts):
             raise ValueError('Hidden file in public directory: ' + str(relative))
-        if not include_scans and relative.parts[:2] == ('assets', 'urusvati'):
+        if relative.parts[:2] == ('assets', 'urusvati') or file.suffix.lower() == '.pdf':
             continue
         if file.suffix == '.php':
             if not (relative.parts[0] == 'api' and file.name in PHP_FILES or relative.parts[:2] == ('vendor', 'phpmailer')):
@@ -53,6 +53,5 @@ def build_release(output, include_scans=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--include-scans', action='store_true')
     args = parser.parse_args()
-    print('Public files packaged:', build_release(args.output, args.include_scans))
+    print('Public files packaged:', build_release(args.output))
