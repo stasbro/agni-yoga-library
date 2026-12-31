@@ -855,8 +855,7 @@ body .site-header .library-menu > .library-all-books {
   #app.home .home-feature p {font-size:16px;line-height:20px;text-wrap:balance}
 }
 
-body main#app.journal-article-page .journal-article-text h2,
-body main#app.dictionary-guide-page .information-copy h2 {
+body main#app.journal-article-page .journal-article-text h2 {
   font:400 32px/1.15 Agipo,Arial,sans-serif;
 }
 .journal-article-text .journal-observation { margin:1.5em 0; }
