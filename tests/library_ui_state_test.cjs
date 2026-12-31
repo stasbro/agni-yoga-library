@@ -1,0 +1,10 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+const root=path.join(__dirname,'../dist');
+const favoriteSource=fs.readFileSync(path.join(root,'favorites.js'),'utf8');
+const ordering=favoriteSource.split('\n').find(line=>line.startsWith('function favoritesNewestFirst('));
+assert(ordering,'newest-first ordering must have a shared implementation');
+const context=vm.createContext({});vm.runInContext(ordering,context);
+context.items=[{url:'old'},{url:'less-old'},{url:'new',savedAt:300},{url:'newer',savedAt:400}];
+assert.equal(vm.runInContext('favoritesNewestFirst(items).map(x=>x.url).join(",")',context),'newer,new,less-old,old');
+assert.equal(context.items[0].url,'old','render ordering must not mutate synchronized state');
+console.log('PASS: newest-first favorites and immutable synchronized snapshots');

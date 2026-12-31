@@ -1,6 +1,6 @@
 /* Local Urusvati excerpts and the notebook pages referenced by them. */
 let urusvatiDataPromise;
-function urusvatiData(){return urusvatiDataPromise||(urusvatiDataPromise=fetch('data/urusvati.json?v=20261117-5').then(r=>{if(!r.ok)throw Error('urusvati');return r.json()}).catch(e=>{urusvatiDataPromise=null;throw e}))}
+function urusvatiData(){return urusvatiDataPromise||(urusvatiDataPromise=fetch('data/urusvati.json?v=20261212-1').then(r=>{if(!r.ok)throw Error('urusvati');return r.json()}).catch(e=>{urusvatiDataPromise=null;throw e}))}
 let urusvatiState=null;
 const URUSVATI_PAGE_SIZE=5;
 function urusvatiPageUrl(page){return '#worlds-page/157/'+page}
@@ -37,17 +37,13 @@ function urusvatiItem(row,full=false){const heading=full?row.title:(row.date||'�
 function urusvatiTopics(q=''){
  const data=urusvatiState?.data;if(!data)return;
  drawer.classList.add('section-contents');const query=q.toLocaleLowerCase('ru').replace(/\s+/g,' ').trim();const topics=data.topics.filter(t=>t.title.toLocaleLowerCase('ru').replace(/\s+/g,' ').includes(query));
- drawer.innerHTML=`<div class="drawer-top"><button id="toc-close" aria-label="Закрыть содержание">${icon('close')}</button></div><div class="toc-heading"><h2>${esc(data.title)}</h2><span>${data.topics.length} тем</span></div>${search()}<div class="toc-scroll"><ol class="toc-items urusvati-topics">${topics.map(t=>`<li><a href="${t.local?urusvatiPageUrl(1):esc(t.source)}" ${t.local?'aria-current="page"':'target="_blank" rel="noopener noreferrer"'}><span>${esc(t.title)}</span>${t.local?'':'<span class="external-topic" aria-label="Открыть на форуме">↗</span>'}</a></li>`).join('')||'<li class="toc-empty">Ничего не найдено</li>'}</ol></div>`;
+ drawer.innerHTML=`${contentsHeader(data.title,data.topics.length+' тем')}${search()}<div class="toc-scroll"><ol class="toc-items urusvati-topics">${topics.map(t=>`<li><a href="${t.local?urusvatiPageUrl(1):esc(t.source)}" ${t.local?'aria-current="page"':'target="_blank" rel="noopener noreferrer"'}><span>${esc(t.title)}</span>${t.local?'':'<span class="external-topic" aria-label="Открыть на форуме">↗</span>'}</a></li>`).join('')||'<li class="toc-empty">Ничего не найдено</li>'}</ol></div>`;
  drawer.querySelector('#toc-close').onclick=()=>setMenu(false);const input=drawer.querySelector('input');input.placeholder='Поиск по темам';input.setAttribute('aria-label','Поиск по темам');input.value=q;input.oninput=e=>{const value=e.target.value;urusvatiTopics(value);drawer.querySelector('input').focus({preventScroll:true})};drawer.querySelectorAll('a').forEach(a=>a.onclick=()=>setMenu(false));
 }
-function wireUrusvatiSearch(){
- const controls=document.querySelector('.reader-controls'),form=controls.querySelector('form'),input=form.querySelector('input'),toggle=controls.querySelector('#reader-search-toggle'),results=controls.querySelector('#reader-search-results');
- const close=()=>{closeReaderSearch();toggle.focus()};toggle.onclick=()=>{closeBookPicker();controls.classList.add('search-open');form.inert=false;controls.querySelector('.tools').inert=true;toggle.setAttribute('aria-expanded','true');input.focus()};form.querySelector('#reader-search-close').onclick=close;
- const render=()=>{const q=input.value.trim(),normalized=q.toLocaleLowerCase('ru').replace(/\s+/g,' ');results.hidden=!q;if(!q)return;const matches=urusvatiState.data.cards.filter(c=>c.text.toLocaleLowerCase('ru').replace(/\s+/g,' ').includes(normalized));results.innerHTML=matches.length?matches.map(c=>`<a href="#worlds/157/${Number(c.number)-1}"><span class="section-sign">${c.number}</span> ${highlightSearch(c.text.slice(0,180),q)}</a>`).join(''):'<p>Ничего не найдено</p>';results.querySelectorAll('a').forEach(a=>a.onclick=closeReaderSearch)};
- input.oninput=render;form.onsubmit=e=>{e.preventDefault();render();results.querySelector('a')?.focus()};controls.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
-}
+function wireUrusvatiSearch(){wireReaderSearch()}
+
 async function renderUrusvati(page,id,index,token){
- const prior=urusvatiState;const sameShell=app.classList.contains('urusvati-reader')&&Boolean(app.querySelector('#content'));
+ const prior=urusvatiState;const sameShell=app.classList.contains('urusvati-reader')&&!app.classList.contains('book-search-page')&&Boolean(app.querySelector('#content'));
  if(!sameShell)app.innerHTML=loader();
  try{
   const data=await urusvatiData();if(token!==request)return;
@@ -58,10 +54,7 @@ async function renderUrusvati(page,id,index,token){
   if(!row||(!full&&(String(id)!=='157'||!Number.isInteger(n)||n<(legacy?0:1)||pageIndex>totalPages))){urusvatiState=null;renderError(404);return}
   const hasOrigin=full&&index!==undefined;const from=full?(data.cards[n]||data.cards.find(c=>c.letters.includes(String(id)))||data.cards[0]):row;
   urusvatiState={data,page,id,index:n,pageIndex};currentBook={id:'urusvati',kind:'urusvati',title:'Миры земные и Тонкие'};currentRows=[];
-  if(!sameShell){
-   app.className='reader urusvati-reader';app.innerHTML=`<div class="book-heading"><h1>Тетради Урусвати</h1></div><div class="reader-controls"><div class="tools"><div class="book-picker"><button class="pill" id="book-trigger" aria-haspopup="listbox" aria-expanded="false">Миры земные и Тонкие <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="book-options" role="listbox" aria-label="Выбрать раздел" hidden><button role="option" aria-selected="true" id="urusvati-section">Миры земные и Тонкие</button></div></div><button class="pill" id="toc-button">Содержание ${icon('menu')}</button><button id="reader-search-toggle" aria-label="Открыть поиск" aria-expanded="false">${icon('search')}</button></div><form class="reader-search-form" role="search" inert>${search()}<button type="button" aria-label="Закрыть поиск" id="reader-search-close">${icon('close')}</button></form><div id="reader-search-results" hidden></div></div><article id="content">${loader()}</article>`;
-   wirePicker();document.querySelector('#urusvati-section').onclick=()=>{closeBookPicker();location.hash=urusvatiPageUrl(1)};wireUrusvatiSearch();document.querySelector('#toc-button').onclick=()=>{closeReaderSearch();closeBookPicker();setMenu(true)};
-  }
+  if(!sameShell)renderUrusvatiShell();
   const content=app.querySelector('#content');if(sameShell&&!reducedMotion()){try{await content.animate([{opacity:1},{opacity:0}],{duration:100,easing:'ease-out'}).finished}catch{}if(token!==request)return}
   active=urusvatiItem(row,full);
   if(full){
@@ -80,3 +73,8 @@ async function renderUrusvati(page,id,index,token){
   document.title=`Тетради Урусвати — ${full?row.title:'Международная политика · страница '+pageIndex}`;
  }catch(e){if(token===request){urusvatiState=prior;app.innerHTML='<h1>Не удалось загрузить раздел</h1><p>Попробуйте обновить страницу.</p><button onclick="location.reload()">Повторить</button>'}}
 }
+
+function renderUrusvatiShell(){
+   app.className='reader urusvati-reader';app.innerHTML=`<div class="book-heading"><h1>Тетради Урусвати</h1></div><div class="reader-controls"><div class="tools"><div class="book-picker"><button class="pill" id="book-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="picker-label">Миры земные и Тонкие</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="book-options" role="listbox" aria-label="Выбрать раздел" hidden><button role="option" aria-selected="true" id="urusvati-section">Миры земные и Тонкие</button></div></div><button class="pill" id="toc-button">Содержание ${icon('menu')}</button><button id="reader-search-toggle" aria-label="Открыть поиск" aria-expanded="false">${icon('search')}</button></div><form class="reader-search-form" role="search" inert>${search()}<button type="button" aria-label="Закрыть поиск" id="reader-search-close">${icon('close')}</button></form><div id="reader-search-results" hidden></div></div><article id="content">${loader()}</article>`;
+   wirePicker();document.querySelector('#urusvati-section').onclick=()=>{closeBookPicker();location.hash=urusvatiPageUrl(1)};wireUrusvatiSearch();document.querySelector('#toc-button').onclick=()=>{closeReaderSearch();closeBookPicker();setMenu(true)};
+  }

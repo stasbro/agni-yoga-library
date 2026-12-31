@@ -1,0 +1,288 @@
+/* Indeterminate page loading, not reading position. */
+.cor-page-loading {
+ position:fixed;
+ z-index:1000;
+ inset:0 0 auto;
+ height:2px;
+ overflow:hidden;
+ pointer-events:none;
+}
+.cor-page-loading::before {
+ content:"";
+ display:block;
+ width:36%;
+ height:100%;
+ background:#D97757;
+ animation:cor-page-loading-sweep 1.05s ease-in-out infinite;
+}
+@keyframes cor-page-loading-sweep {
+ from { transform:translateX(-100%); }
+ to { transform:translateX(280%); }
+}
+@media(prefers-reduced-motion:reduce) {
+ .cor-page-loading::before { width:100%; animation:none; }
+}
+
+/* On long reading pages only, the header scrolls away and the controls stay. */
+body.reader-sticky-controls-active header.site-header { position:relative; top:auto; }
+body.reader-sticky-controls-active main.reader > .reader-controls {
+ position:sticky;
+ top:calc(10px + env(safe-area-inset-top,0px));
+ z-index:24;
+ background:transparent;
+ pointer-events:none;
+}
+body.reader-sticky-controls-active .reader-controls .tools:not([inert]) :is(button,select,a,[role=listbox]:not([hidden]),.cor-dictionary-control,.cor-dictionary-menu),
+body.reader-sticky-controls-active .reader-controls :is(.reader-search-form:not([inert]),#reader-search-results:not([hidden])) {
+ pointer-events:auto;
+}
+body.reader-sticky-controls-active #content [id] {
+ scroll-margin-top:calc(60px + env(safe-area-inset-top,0px));
+}
+
+@media(max-width:799px){
+ body.reader-sticky-controls-active main.reader > .reader-controls {background:var(--bg);}
+ body.reader-sticky-controls-active main.reader > .reader-controls::before {
+  content:"";position:absolute;inset:-10px -20px -6px;z-index:-1;
+  background:var(--bg);pointer-events:none;
+ }
+ body.reader-sticky-controls-active #content [id] {scroll-margin-top:calc(84px + env(safe-area-inset-top,0px));}
+}
+
+#reader-contents .toc-items a[aria-current=location]>span:last-child { color:#D97757; }
+body.dark #reader-contents .toc-items a[aria-current=location]>span:last-child { color:var(--ca-link); }
+
+
+/* Reading position is fixed to the top of the browser viewport. */
+.cor-page-reading-progress { top:0; z-index:60; }
+.cor-page-reading-progress[hidden] { display:none; }
+.cor-page-reading-progress>span { background:#D97757; }
+body:has(.cor-page-loading) .cor-page-reading-progress { visibility:hidden; }
+
+#reader-contents .cor-doctrine-toc-subsection a > span:last-child { padding-inline-start:12px; }
+#content [id^="ayl-taynaya-doktrina-"]:target { scroll-margin-top:76px; }
+
+/* Flat Secret Doctrine outline with a small indent for printed topics. */
+#reader-contents .cor-doctrine-topic a { font-size:.875em; padding-block:5px; }
+#reader-contents .cor-doctrine-topic a > span:last-child { padding-inline-start:10px; }
+#reader-contents .cor-doctrine-topic-deep a > span:last-child { padding-inline-start:22px; }
+#reader-contents .cor-doctrine-topic-hint { margin:0 0 14px; font-size:.75em; color:var(--muted); }
+
+
+/* Slightly tighter rows and wrapped titles for title-only contents. */
+#reader-contents.cor-toc-compact .toc-items li { margin-block-end:18px; }
+#reader-contents.cor-toc-compact .toc-items a {
+ line-height:1.32;
+ margin-block-end:14px;
+}
+
+/* A long page label may wrap, but it never widens the number column. */
+.toc-items a > .cor-toc-stacked { display:block; min-width:0; }
+.toc-items .cor-toc-label-above {
+ display:block; margin-block-end:2px; color:var(--muted); font-size:.85em;
+ white-space:normal; overflow-wrap:anywhere;
+}
+.toc-items .cor-toc-preview { display:block; }
+
+
+/* Keep notebook row outlines and reading indicators without card fills. */
+body main#app.notebook-catalog-page .notebook-result-row,
+body main#app.notebook-catalog-page .notebook-result-row:is(:hover,.is-current),
+body main#app.notebook-catalog-page .notebook-result-row > a {
+ background-color:transparent;
+}
+
+/* Guest action in bookmarks only. */
+body main#app .favorites-list[data-saved-list="bookmarks"] > button.pill {
+ background-color:#000;
+ border-color:#000;
+ color:#fff;
+ font-size:14px;
+ line-height:20px;
+ border-radius:6px;
+ margin-top:12px;
+}
+
+#app .favorites-list .favorite-heading a.favorite-open-icon:is(:hover,:focus-visible) { text-decoration:none!important; }
+
+
+/* Keep the page number near the row title in all contents variants. */
+.toc-items a:has(> .toc-number),
+#drawer .toc-items a:has(> .toc-number) { column-gap:8px; }
+.toc-items a > .toc-number,
+dialog.toc .toc-items a > .toc-number {
+ flex:0 0 3.2ch;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ text-align:start;
+ font-variant-numeric:tabular-nums;
+}
+
+/* Illustrations in Philosophical Aphorisms use the home book-card treatment. */
+.reader .reading-copy .ayl-serov-figure { margin:0 0 1em; }
+.reader .reading-copy .ayl-serov-figure .ayl-serov-illustration {
+ box-sizing:border-box;
+ width:100%;
+ margin:0;
+ padding:clamp(16px, 3vw, 30px);
+ border-radius:12px;
+ background:#F0EEE6;
+ overflow:hidden;
+}
+body.dark .reader .reading-copy .ayl-serov-illustration { background:#30302c; }
+.reader .reading-copy .ayl-serov-illustration > img.illustration {
+ display:block;
+ width:auto;
+ height:auto;
+ max-width:min(100%, 36rem);
+ max-height:32rem;
+ margin:0 auto;
+ object-fit:contain;
+ transform:scale(.94);
+}
+.reader .reading-copy .ayl-serov-figure > figcaption {
+ margin:8px 0 0;
+ color:var(--muted);
+ font-size:14px;
+ line-height:1.45;
+ text-align:start;
+}
+/* Shared inline glossary styling. */
+.reader button.cor-inline-note {
+ display:inline; appearance:none;
+ padding:0 .14em; margin:0; border:0;
+ font:inherit; vertical-align:baseline;
+}
+.cor-symphony-term {
+ --glossary-mark:#e5e5e0;
+ --glossary-mark-active:#d4d6ce;
+ cursor:pointer; color:inherit; background:var(--glossary-mark);
+ text-decoration:none; border-radius:4px; padding:0 .14em;
+ -webkit-box-decoration-break:clone; box-decoration-break:clone;
+ transition:background-color .18s ease;
+}
+.cor-symphony-term[data-dictionary-source="symphony"] {
+ --glossary-mark:#f1ddd2; --glossary-mark-active:#e9cbbb;
+}
+.cor-symphony-term[data-dictionary-source="reference"] {
+ --glossary-mark:#dce7d7; --glossary-mark-active:#c8dcc0;
+}
+.cor-symphony-term[data-dictionary-source="both"] {
+ --glossary-mark:linear-gradient(90deg,#f1ddd2 0 50%,#dce7d7 50% 100%);
+ --glossary-mark-active:linear-gradient(90deg,#e9cbbb 0 50%,#c8dcc0 50% 100%);
+}
+body.dark .cor-symphony-term {
+ --glossary-mark:#474943; --glossary-mark-active:#565b51;
+}
+body.dark .cor-symphony-term[data-dictionary-source="symphony"] {
+ --glossary-mark:#553f35; --glossary-mark-active:#6e493a;
+}
+body.dark .cor-symphony-term[data-dictionary-source="reference"] {
+ --glossary-mark:#384b3b; --glossary-mark-active:#465e48;
+}
+body.dark .cor-symphony-term[data-dictionary-source="both"] {
+ --glossary-mark:linear-gradient(90deg,#553f35 0 50%,#384b3b 50% 100%);
+ --glossary-mark-active:linear-gradient(90deg,#6e493a 0 50%,#465e48 50% 100%);
+}
+.cor-symphony-term:hover,.cor-symphony-term[aria-expanded="true"] { background:var(--glossary-mark-active); }
+@media(prefers-reduced-motion:reduce){.cor-symphony-term{transition:none}}
+html body .cor-inline-note:focus-visible { outline:2px solid #ae5137!important; outline-offset:2px; }
+html body.dark .cor-inline-note:focus-visible { outline-color:#f2a084!important; }
+
+/* Cor Ardens: the reference book is typeset as a reference work, not continuous prose. */
+body main#app.cor-spravochnik-reader #content .reading-copy {
+  --sprav-rule:var(--border,#dedbd0); --sprav-muted:var(--muted,#716f64);
+}
+body main#app.cor-spravochnik-reader #content .reading-copy p {
+  font-size:17px!important;line-height:1.55!important;margin:0 0 12px!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy h2 {
+  font:700 26px/1.22 Agipo,Arial,sans-serif!important;margin:30px 0 14px!important;letter-spacing:normal!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-title-grid {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:4px 0 28px;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-title-card {
+  background:var(--panel,#f0eee6);border:1px solid var(--sprav-rule);border-radius:8px;
+  min-width:0;min-height:230px;padding:24px 20px;text-align:center;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-title-card p {
+  margin:0!important;line-height:1.3!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-eyebrow {
+  font-size:12px!important;color:var(--sprav-muted)!important;letter-spacing:.04em;margin-bottom:10px!important
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-title-main {
+  font:700 27px/1.15 Agipo,Arial,sans-serif!important;margin-top:8px!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-title-sub {
+  font-size:18px!important;line-height:1.35!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-title-credit {
+  font-size:14px!important;color:var(--sprav-muted)!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-title-sub + .sprav-title-credit {
+  margin-top:12px!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-epigraph {
+  margin:28px 0;padding:16px 12px;text-align:center;border-block:1px solid var(--sprav-rule);
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-epigraph-line {
+  font-size:20px!important;line-height:1.35!important;margin:0!important;font-weight:500;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-numbered-list {
+  columns:2;column-gap:30px;padding-inline-start:24px;margin:8px 0 16px!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-numbered-list li {
+  break-inside:avoid;margin:0 0 5px!important;padding-left:3px;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-numbered-list p {
+  margin:0!important;font-size:15px!important;line-height:1.4!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-list-intro {font-weight:600;}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-print-toc {
+  margin:24px 0 32px;padding:4px 18px 12px;border:1px solid var(--sprav-rule);border-radius:8px;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-print-toc p {
+  font-size:15px!important;line-height:1.45!important;margin:5px 0!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-print-toc .sprav-toc-row {
+  display:flex;justify-content:space-between;gap:12px;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-printed-number {
+  color:var(--sprav-muted)!important;text-align:right;font-variant-numeric:tabular-nums;font-size:13px!important;margin-top:0!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-entry {
+  padding:15px 0 6px;border-top:1px solid var(--sprav-rule);margin:0!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-entry h3 {
+  font:700 19px/1.32 Agipo,Arial,sans-serif!important;letter-spacing:normal!important;
+  margin:0 0 7px!important;overflow-wrap:anywhere;text-transform:none!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-entry .sprav-aliases {
+  font-size:15px;font-weight:400;color:var(--sprav-muted);
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-entry p {
+  margin:0 0 7px!important;line-height:1.5!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy :is(.sprav-citations,.sprav-crossref,.sprav-source-marker) {
+  font-size:14px!important;color:var(--sprav-muted)!important;line-height:1.4!important;margin:3px 0 8px!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-citations {font-variant-numeric:tabular-nums;}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-source-marker {font-size:12px!important;letter-spacing:.025em;}
+body main#app.cor-spravochnik-reader #content .reading-copy :is(.sprav-subheading,.sprav-index-letter) {
+  font-weight:700!important;font-size:19px!important;line-height:1.25!important;margin:20px 0 9px!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-index-row {
+  font-size:15px!important;line-height:1.45!important;margin:0 0 5px!important;
+}
+body main#app.cor-spravochnik-reader #content .reading-copy .sprav-table-source {
+  font-size:14px!important;line-height:1.6!important;font-variant-numeric:tabular-nums;
+  white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;background:var(--panel,#f0eee6);border-radius:6px;
+}
+@media(max-width:650px){
+ body main#app.cor-spravochnik-reader #content .reading-copy .sprav-title-grid {grid-template-columns:1fr;}
+ body main#app.cor-spravochnik-reader #content .reading-copy .sprav-numbered-list {columns:1;}
+ body main#app.cor-spravochnik-reader #content .reading-copy .sprav-title-card {min-height:0;padding:20px;}
+}

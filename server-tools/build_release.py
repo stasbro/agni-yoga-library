@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'dist'
 EXTENSIONS = {'.html', '.js', '.css', '.json', '.jsonl', '.xml', '.txt', '.webmanifest', '.svg', '.ttf', '.otf', '.woff', '.woff2', '.png', '.jpg', '.jpeg', '.webp', '.pdf'}
-PHP_FILES = {'account.php', 'smtp.php', 'search.php', 'morphology.php', 'text.php', 'backup-cli.php', 'public-cache.php'}
+PHP_FILES = {'account.php', 'smtp.php', 'search.php', 'morphology.php', 'text.php', 'backup-cli.php', 'public-cache.php', 'admin.php', 'newsletter.php'}
 FORBIDDEN_NAMES = {'accounts.json', 'secret.json', 'smtp.json', 'config.php', 'telegram-setup-status.json', 'telegram-clock.txt'}
 TOKEN = re.compile(rb'\b[0-9]{7,12}:[A-Za-z0-9_-]{30,}\b')
 

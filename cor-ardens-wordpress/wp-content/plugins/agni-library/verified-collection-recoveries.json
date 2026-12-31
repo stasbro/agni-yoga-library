@@ -1,0 +1,224 @@
+{
+  "44": {
+    "396": [
+      {
+        "path": "books/tetrad-55/intro-46/",
+        "segments": [
+          {
+            "block_id": "ayl-119-intro-46-b2",
+            "start": 231,
+            "end": 414,
+            "digest": "5f49fe18480e2a9b5d759b570a0c1c92935831cf5fe46a743873d6d97df4b929"
+          }
+        ],
+        "parallel_reading": true
+      }
+    ]
+  },
+  "60": {
+    "484": [
+      {
+        "path": "books/tetrad-1/intro-66/",
+        "segments": [
+          {
+            "block_id": "ayl-106-intro-66-b3",
+            "start": 0,
+            "end": 380,
+            "digest": "ba28ff8b91a7971ec7c93c8a1b0789fddf07cf6fc28b9871f354d1ad94a17288"
+          },
+          {
+            "block_id": "ayl-106-intro-66-b4",
+            "start": 0,
+            "end": 77,
+            "digest": "4b5679df36743c39d1dd251d39825c8c0e7fda30ed8f7e3455d50137089894f8"
+          }
+        ],
+        "parallel_reading": true
+      }
+    ]
+  },
+  "14": {
+    "1482": [
+      {
+        "path": "books/tetrad-204/intro-57/",
+        "segments": [
+          {
+            "block_id": "ayl-225-intro-57-b1",
+            "start": 0,
+            "end": 502,
+            "digest": "46351fdc0d56ef9097a8b20d3563f0e20335c573224ada7454d9610e7e78c407"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b2",
+            "start": 0,
+            "end": 277,
+            "digest": "93e061e728e59311f5d8d941a542dd44c60e621fa12a7e8ef425fac4251ded21"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b3",
+            "start": 0,
+            "end": 721,
+            "digest": "ece1274af646d883d16b9bd81f6a6367427cadcec59e4fd7713962c967927edf"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b4",
+            "start": 0,
+            "end": 293,
+            "digest": "34b39e4ed60e17ff151e6c8ae72640aeb10ef0c94179469f1606fc19734a994e"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b5",
+            "start": 0,
+            "end": 283,
+            "digest": "b8b98d9e8e02546b45de4f276f67bf98e1703bc4690a1bd435d0efb62ac6fde5"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b6",
+            "start": 0,
+            "end": 409,
+            "digest": "80411095b9ec7d945e3393eba9e23a16e00edd7c9d4b9cb3a51b26524738c767"
+          }
+        ],
+        "reading_variant": true
+      }
+    ]
+  },
+  "89": {
+    "1483": [
+      {
+        "path": "books/tetrad-204/intro-57/",
+        "segments": [
+          {
+            "block_id": "ayl-225-intro-57-b1",
+            "start": 0,
+            "end": 502,
+            "digest": "46351fdc0d56ef9097a8b20d3563f0e20335c573224ada7454d9610e7e78c407"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b2",
+            "start": 0,
+            "end": 277,
+            "digest": "93e061e728e59311f5d8d941a542dd44c60e621fa12a7e8ef425fac4251ded21"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b3",
+            "start": 0,
+            "end": 721,
+            "digest": "ece1274af646d883d16b9bd81f6a6367427cadcec59e4fd7713962c967927edf"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b4",
+            "start": 0,
+            "end": 293,
+            "digest": "34b39e4ed60e17ff151e6c8ae72640aeb10ef0c94179469f1606fc19734a994e"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b5",
+            "start": 0,
+            "end": 283,
+            "digest": "b8b98d9e8e02546b45de4f276f67bf98e1703bc4690a1bd435d0efb62ac6fde5"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b6",
+            "start": 0,
+            "end": 409,
+            "digest": "80411095b9ec7d945e3393eba9e23a16e00edd7c9d4b9cb3a51b26524738c767"
+          }
+        ],
+        "reading_variant": true
+      }
+    ]
+  },
+  "154": {
+    "1484": [
+      {
+        "path": "books/tetrad-204/intro-57/",
+        "segments": [
+          {
+            "block_id": "ayl-225-intro-57-b1",
+            "start": 0,
+            "end": 502,
+            "digest": "46351fdc0d56ef9097a8b20d3563f0e20335c573224ada7454d9610e7e78c407"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b2",
+            "start": 0,
+            "end": 277,
+            "digest": "93e061e728e59311f5d8d941a542dd44c60e621fa12a7e8ef425fac4251ded21"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b3",
+            "start": 0,
+            "end": 721,
+            "digest": "ece1274af646d883d16b9bd81f6a6367427cadcec59e4fd7713962c967927edf"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b4",
+            "start": 0,
+            "end": 293,
+            "digest": "34b39e4ed60e17ff151e6c8ae72640aeb10ef0c94179469f1606fc19734a994e"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b5",
+            "start": 0,
+            "end": 283,
+            "digest": "b8b98d9e8e02546b45de4f276f67bf98e1703bc4690a1bd435d0efb62ac6fde5"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b6",
+            "start": 0,
+            "end": 409,
+            "digest": "80411095b9ec7d945e3393eba9e23a16e00edd7c9d4b9cb3a51b26524738c767"
+          }
+        ],
+        "reading_variant": true
+      }
+    ]
+  },
+  "182": {
+    "19881": [
+      {
+        "path": "books/tetrad-204/intro-57/",
+        "segments": [
+          {
+            "block_id": "ayl-225-intro-57-b1",
+            "start": 0,
+            "end": 502,
+            "digest": "46351fdc0d56ef9097a8b20d3563f0e20335c573224ada7454d9610e7e78c407"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b2",
+            "start": 0,
+            "end": 277,
+            "digest": "93e061e728e59311f5d8d941a542dd44c60e621fa12a7e8ef425fac4251ded21"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b3",
+            "start": 0,
+            "end": 721,
+            "digest": "ece1274af646d883d16b9bd81f6a6367427cadcec59e4fd7713962c967927edf"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b4",
+            "start": 0,
+            "end": 293,
+            "digest": "34b39e4ed60e17ff151e6c8ae72640aeb10ef0c94179469f1606fc19734a994e"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b5",
+            "start": 0,
+            "end": 283,
+            "digest": "b8b98d9e8e02546b45de4f276f67bf98e1703bc4690a1bd435d0efb62ac6fde5"
+          },
+          {
+            "block_id": "ayl-225-intro-57-b6",
+            "start": 0,
+            "end": 409,
+            "digest": "80411095b9ec7d945e3393eba9e23a16e00edd7c9d4b9cb3a51b26524738c767"
+          }
+        ],
+        "reading_variant": true
+      }
+    ]
+  }
+}

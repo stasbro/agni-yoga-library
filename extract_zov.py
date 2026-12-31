@@ -2,7 +2,7 @@ import pdfplumber
 import statistics
 import re,json,pathlib
 root=pathlib.Path(__file__).parent/'dist'
-pdf=pdfplumber.open('/Users/stanislavbaryshnikov/Desktop/works/далекозашли/1924 - Listy Sada Morii - Zov.pdf')
+pdf=pdfplumber.open(pathlib.Path(__import__('os').environ['ZOV_PDF']))
 pages=[]
 for page_index,page in enumerate(pdf.pages):
  extracted=[line for line in page.extract_text_lines() if line['text'].strip()!=str(page_index)]

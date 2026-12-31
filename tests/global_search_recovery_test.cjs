@@ -1,0 +1,4 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+const source=fs.readFileSync(path.join(__dirname,'../dist/app.js'),'utf8');const code=source.slice(source.indexOf('const globalSearchCache='),source.indexOf('let globalSearchDismissBound'));
+let calls=0;const context=vm.createContext({navigator:{onLine:true},location:{hostname:'localhost'},fetch:async()=>{calls++;if(calls===1)throw Error('Server unavailable');return {ok:true,json:async()=>({total:4928,results:[]})}}});vm.runInContext(code,context);
+(async()=>{await assert.rejects(vm.runInContext('globalSearch("сердце")',context),/Server unavailable/);assert.equal((await vm.runInContext('globalSearch("сердце")',context)).total,4928);assert.equal(calls,2,'a failed request cannot poison the full-library query cache');console.log('PASS: global search recovers from failed requests without caching partial results')})().catch(e=>{console.error(e);throw e});

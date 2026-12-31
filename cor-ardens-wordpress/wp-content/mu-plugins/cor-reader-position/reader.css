@@ -1,0 +1,5 @@
+.cor-resume-place {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 20px;font-size:14px;color:var(--muted,#87867f)}
+.cor-resume-place a {color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cor-resume-place a:hover,.cor-resume-place a:focus-visible {color:var(--ink,#3d3d3a)}
+::highlight(cor-search-hit) {background-color:#efc8b5;color:#3d3d3a}
+mark.cor-search-hit {background:#efc8b5;color:#3d3d3a;border-radius:2px}

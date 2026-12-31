@@ -1,0 +1,11 @@
+Russian search lexicon, derived from MorphyNet v1 Russian files:
+https://github.com/kbatsuren/MorphyNet/tree/main/rus
+Khuyagbaatar Batsuren, Gábor Bella, Fausto Giunchiglia (2021).
+MorphyNet: a Large Multilingual Database of Derivational and Inflectional Morphology.
+https://aclanthology.org/2021.sigmorphon-1.5/
+Source: Wiktionary; CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/).
+The generated JSON lexicon is licensed CC BY-SA 3.0.
+Changes: normalized Russian spellings, reduced words to search-index stems,
+deduplicated bidirectional derivational links and indexed inflectional variants;
+added two documented loanword connections omitted in the input.
+Rebuild with scripts/build_search_lexicon.py using original Russian v1 data.

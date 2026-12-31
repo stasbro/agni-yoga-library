@@ -1,0 +1,95 @@
+.reader-account-sheet{width:min(640px,100vw);max-width:100vw;max-height:100dvh;height:100dvh;inset:0 0 0 auto;margin:0;padding:24px;border:0;background:var(--bg);color:var(--fg);overflow:auto}.reader-account-sheet::backdrop{background:#0002;backdrop-filter:blur(2px)}.reader-account-heading{display:flex;gap:16px;align-items:center;margin:0 0 28px}.reader-account-heading h2{font:24px/32px Agipo,Arial,sans-serif;margin:0;flex:1}.reader-account-heading button{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--border);border-radius:8px;background:transparent;padding:6px}.reader-account-heading button:hover{background:#000;color:#fff}.reader-account-heading svg{width:20px;height:20px}.reader-account-sheet label{display:block}.reader-account-sheet .account-form input{box-sizing:border-box;width:100%}.reader-account-sheet p{line-height:1.55}.reader-account-toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}.reader-account-status{font-size:14px;color:var(--muted);margin:12px 0}.reader-account-error{color:var(--accent)}[data-saved-list] .favorite-card{margin-bottom:24px}.reader-favorite-heading{display:flex;gap:12px;justify-content:space-between;margin-bottom:16px}.reader-favorite-heading a{font-size:16px}.reader-favorite-tools{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.reader-favorite-tools select,.reader-note input,.reader-note textarea{font:inherit;border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:8px;padding:8px;max-width:100%}.reader-favorite-body{font-size:18px;line-height:1.55}.reader-note{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}.reader-note blockquote{margin:0 0 8px;color:var(--muted)}.reader-note textarea{display:block;width:100%;box-sizing:border-box;margin-bottom:8px}.reader-import-frame{width:100%;height:320px;border:1px solid var(--border);border-radius:12px}.reader-account-sheet .account-tabs button[aria-selected=true]{color:var(--accent)}.reader-favorite-body mark{background:#f6dce4;color:inherit}.reader-save-status{font-size:12px;color:var(--muted);padding:8px 0}@media(max-width:600px){.reader-account-sheet{padding:20px}}
+
+.reader-account-sheet .account-tabs{display:flex;align-items:stretch;gap:24px;border-bottom:1px solid var(--border);margin:28px 0}.reader-account-sheet .account-tabs .account-tab{display:block;position:relative;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none;font:400 16px/24px Agipo,Arial,sans-serif;padding:0 0 12px;color:var(--fg)}.reader-account-sheet .account-tabs .account-tab[aria-selected=true]{color:var(--accent)}.reader-account-sheet .account-tabs .account-tab:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
+
+.site-menu #site-menu-user :is(.site-profile-email,.site-profile-logout){font:400 18px/26px Agipo,Arial,sans-serif;color:var(--muted);background:none;border:0;padding:0;margin:0;text-align:left;overflow-wrap:anywhere}
+.site-menu #site-menu-user .site-profile-logout{align-self:flex-start;cursor:pointer}
+.site-menu #site-menu-user .site-profile-logout:hover{color:var(--accent)}
+
+/* The old favorites layout on the WordPress account store. */
+.favorite-library .favorite-account-intro { margin: 0 0 24px; color: var(--muted); }
+.favorite-library .favorite-login { background: none; border: 0; color: inherit; padding: 0; text-decoration: underline; font: inherit; }
+.favorite-library .favorite-controls { margin: 0 0 32px; }
+.favorite-library :is(.favorite-toolbar,.favorite-search,.favorite-card-tools) { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.favorite-library .favorite-category-picker { min-width: 0; max-width: 100%; width: min(300px, 60vw); height: 32px; padding: 2px 12px; color: var(--fg); }
+.favorite-library .favorite-search-toggle { margin-left: auto; }
+.favorite-library .favorite-search input { flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; background: var(--panel); color: var(--fg); }
+.favorite-library .favorite-icon { display: inline-grid; place-items: center; flex: 0 0 32px; width: 32px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--fg); }
+.favorite-library .favorite-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.favorite-library .favorite-card { margin: 0; padding: 24px; border: 1px solid var(--border); border-radius: var(--cor-card-radius,16px); background: var(--panel); }
+.favorite-library .favorite-heading { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 12px; margin-bottom: 16px; }
+.favorite-library .favorite-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; }
+.favorite-library .favorite-heading .actions { display: flex; flex-wrap: nowrap; gap: 8px; margin: 0; }
+.favorite-library .favorite-heading .favorite-icon { flex-basis: 24px; width: 24px; background: none; border: 0; }
+.favorite-library .favorite-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; overflow-wrap: anywhere; cursor: pointer; }
+.favorite-library .favorite-text > :first-child { margin-top: 0; }
+.favorite-library .favorite-text > :last-child { margin-bottom: 0; }
+.favorite-library .favorite-card.expanded .favorite-text { display: block; overflow: visible; cursor: text; }
+.favorite-library .favorite-details { display: none; }
+.favorite-library .favorite-card.expanded .favorite-details { display: block; margin-top: 20px; }
+.favorite-library .favorite-comment { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--border); }
+.favorite-library .favorite-comment blockquote { margin: 0 0 12px; color: var(--muted); }
+.favorite-library .favorite-comment-row { display: flex; align-items: start; flex-wrap: wrap; gap: 8px; }
+.favorite-library .favorite-comment-row p { flex: 1 1 200px; margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .favorite-library .favorite-card { padding: 18px; } .favorite-library .favorite-heading .actions { gap: 4px; } }
+body main#app.favorites-page { max-width: 780px; }
+body main#app.favorites-page h1 { color: var(--accent) !important; font: 400 42px/1.1 Agipo,Arial,sans-serif !important; text-transform: none; margin-bottom: 28px; }
+.favorite-library .cards { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
+.favorite-library .favorite-card { margin: 0; border-radius: 16px; }
+.favorite-library .favorite-text { font-size: 18px; line-height: 1.4; }
+.favorites-page .favorite-library .favorite-text mark { background: #d9775759; color: inherit; }
+.reader-account-sheet.favorite-dialog { inset: 0; margin: auto; box-sizing: border-box; width: min(440px, calc(100% - 32px)); height: auto; max-height: 85dvh; border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+.reader-account-sheet.favorite-dialog .account-form input[type="checkbox"] { width: auto; margin-right: 8px; }
+
+.favorite-library .book-picker.favorite-category-picker { position: relative; padding: 0; min-width: 0; height: 29px; }
+.favorite-library .favorite-category-picker .site-picker-trigger { display:flex; align-items:center; justify-content:space-between; width:100%; padding:3px 12px; gap:10px; }
+.favorite-library .site-picker-trigger svg { flex:0 0 16px; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; }
+.favorite-library .site-picker-options { left:0; width:100%; min-width:0; max-height:min(40dvh,320px); overflow:auto; z-index:25; }
+.favorite-library .site-picker-options button { white-space:normal; overflow-wrap:anywhere; text-align:left; }
+.favorite-library .favorite-heading .favorite-icon[aria-label="Убрать из избранного"] svg,
+body .paragraph-meta .actions :is([data-favorite],[data-bookmark])[aria-pressed=true] svg { fill:#3d3d3a!important; stroke:#3d3d3a!important; }
+
+/* The same card grid and typography on both personal lists. */
+.favorite-library.bookmark-library .favorite-text { white-space:pre-line; }
+.favorite-library .bookmark-card .favorite-label { white-space:normal; overflow-wrap:anywhere; line-height:1.35; cursor:pointer; }
+.favorite-library .bookmark-card .favorite-details { display:none!important; }
+.favorite-library .bookmark-card [aria-label="Удалить закладку"] svg {fill:currentColor}
+body .favorite-library .favorite-category-picker .site-picker-options button {
+ display:block; width:100%; min-height:32px; height:auto; border:0; padding:8px 16px; border-radius:8px; background:transparent; color:var(--fg);
+}
+body .favorite-library .site-picker-options button:is(:hover,:focus-visible,[aria-selected=true]) { background:var(--panel)!important; }
+body .favorite-library .favorite-toolbar .favorite-icon { display:inline-grid; place-items:center; height:29px; width:29px; flex:0 0 29px; padding:0; }
+body .favorite-library .favorite-toolbar .favorite-icon[hidden] {display:none!important}
+body .favorite-library .favorite-create-folder { height:auto; min-height:29px; padding:4px 12px; }
+body .favorite-dialog .favorite-dialog-actions button { display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:8px 16px; border-radius:var(--cor-button-radius,8px); line-height:1.25; }
+body .favorite-dialog .favorite-dialog-actions .favorite-primary { color:var(--cor-action-text,var(--bg)); background:var(--cor-action-background,var(--fg)); }
+body .favorite-dialog .favorite-dialog-heading button { display:grid; place-items:center; width:30px; height:30px; }
+body .favorite-dialog .favorite-dialog-heading svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.5; fill:none; }
+body .favorites-page .favorite-library .favorite-text mark.comment-only { background:transparent; border-bottom:1px dashed var(--accent); }
+.favorite-library .favorite-mark {cursor:pointer}
+
+/* Reader sign-in shares the search field shape and hover. */
+body .reader-account-sheet:not(.favorite-dialog) .account-form :is(input,button){
+ box-sizing:border-box;height:40px;min-height:40px;border-radius:8px;
+}
+body .reader-account-sheet:not(.favorite-dialog) .account-form input{
+ font:400 14px/20px Agipo,sans-serif;padding:5px 10px;border:1px solid #dcd9c9;background:#f5f4ec;color:#3d3d3a;box-shadow:none;
+}
+body.dark .reader-account-sheet:not(.favorite-dialog) .account-form input{background:var(--panel);color:var(--fg);border-color:var(--border)}
+body .reader-account-sheet:not(.favorite-dialog) .account-form input:is(:hover,:focus){outline:none;border-color:var(--fg,#3d3d3a);box-shadow:none}
+#site-menu-user .journal-access{display:block;color:var(--fg);margin:6px 0;font:400 18px/24px Agipo,sans-serif;text-decoration:none}
+#site-menu-user .journal-access:hover{color:var(--accent)}
+
+body #site-menu.site-menu{padding-top:17.5px;padding-bottom:24px}
+body #site-menu.site-menu .site-menu-close.site-header-button{top:17.5px;right:20px;width:32px;height:29px}
+body #site-menu .site-menu-content{height:auto;min-height:100%}
+body #site-menu #site-menu-user{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding-right:0;margin:0 0 52px}
+body #site-menu #site-menu-user .site-profile-name{line-height:29px;padding:0 40px 0 0;overflow-wrap:anywhere;max-width:100%}
+body #site-menu #site-menu-user .site-profile-email{display:block;max-width:100%;overflow-wrap:anywhere}
+body #site-menu #site-menu-user .journal-access{margin:0;padding:0;color:var(--fg);line-height:26px}
+body #site-menu #site-menu-user .site-profile-email+.journal-access{margin-top:10px}
+body #site-menu #site-menu-user .journal-access:hover{color:var(--accent)}
+#site-menu .site-menu-footer .site-profile-logout{display:inline-flex;align-items:center;gap:8px;padding:0;min-height:36px;background:none;border:0;color:var(--accent);cursor:pointer;font:400 18px/26px Agipo,sans-serif}
+#site-menu .site-menu-footer .site-profile-logout:hover{color:var(--fg)}
+#site-menu .site-profile-logout svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#library-menu{max-height:calc(100dvh - 80px);overflow-y:auto}

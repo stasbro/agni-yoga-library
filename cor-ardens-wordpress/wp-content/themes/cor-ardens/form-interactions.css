@@ -1,0 +1,71 @@
+/* One hairline instead of nested browser focus rings. */
+body {
+  --cor-field-hover:#e9e7dd;
+  --cor-field-hover-border:#3d3d3a;
+}
+body.dark {
+  --cor-field-hover:#3b3b35;
+  --cor-field-hover-border:#ceccc4;
+}
+/* Pointer focus is not a separate visual state; keyboard focus remains visible. */
+html.cor-pointer body :is(a[href],button,summary,input,textarea,select,[tabindex]):focus {
+  outline:none!important;
+}
+html body :is(.search,.sprav-search,.notebook-native-select,.cor-dictionary-control) {
+  transition:background-color .18s ease,border-color .18s ease;
+}
+html body :is(.search,.sprav-search) {
+  outline:none!important;
+}
+html body :is(.search,.sprav-search) :is(input,textarea),
+html body :is(.notebook-native-select,.cor-dictionary-control) select {
+  outline:none!important;
+  box-shadow:none!important;
+}
+html body :is(.search,.sprav-search):hover,
+html:not(.cor-pointer) body :is(.search,.sprav-search):has(:is(input,textarea):focus-visible) {
+  border-color:var(--cor-field-hover-border)!important;
+  background-color:var(--cor-field-hover)!important;
+}
+/* Leaving a focused field with the pointer returns its normal surface. */
+html.cor-pointer body :is(#app,#header-search-form,#library-catalog) .search.cor-search-field:focus-within:not(:hover) {
+  border-color:var(--cor-search-border)!important;
+  background-color:var(--cor-search-bg)!important;
+}
+html.cor-pointer body .favorite-card:focus-within:not(:hover) {box-shadow:none;}
+/* The nested input is transparent; its container owns the border and fill. */
+html body :is(.search,.sprav-search) :is(input,textarea) {
+  background:transparent!important;
+  border:0!important;
+}
+html:not(.cor-pointer) body :is(.notebook-native-select,.cor-dictionary-control):has(select:focus-visible) {
+  outline:1px solid var(--fg);
+  outline-offset:2px;
+}
+/* Single-element fields, including account, newsletter, page jump and comments. */
+html body :is(input:not([type]),input:is([type=text],[type=search],[type=email],[type=password],[type=number],[type=url],[type=tel]),textarea):not(:is(.search,.sprav-search) *) {
+  transition:border-color .18s ease,background-color .18s ease;
+}
+html body :is(input:not([type]),input:is([type=text],[type=search],[type=email],[type=password],[type=number],[type=url],[type=tel]),textarea):not(:is(.search,.sprav-search) *):not(:disabled):hover,
+html:not(.cor-pointer) body :is(input:not([type]),input:is([type=text],[type=search],[type=email],[type=password],[type=number],[type=url],[type=tel]),textarea):not(:is(.search,.sprav-search) *):focus-visible {
+  border-color:var(--cor-field-hover-border)!important;
+  background-color:var(--cor-field-hover)!important;
+  outline:none!important;
+  box-shadow:none!important;
+}
+@media(prefers-reduced-motion:reduce) {
+  html body :is(.search,.sprav-search,.notebook-native-select,.cor-dictionary-control,input,textarea,select) {transition:none!important}
+}
+
+/* Only text fades; borders and surfaces retain their normal opacity. */
+html body :is(input:not([type]),input:is([type=text],[type=search],[type=email],[type=password],[type=number],[type=url],[type=tel]),textarea) {
+ color:color-mix(in srgb,var(--fg) 50%,transparent)!important;
+ transition:color .18s ease,border-color .18s ease,background-color .18s ease;
+}
+html body :is(input:not([type]),input:is([type=text],[type=search],[type=email],[type=password],[type=number],[type=url],[type=tel]),textarea)::placeholder {
+ color:color-mix(in srgb,var(--fg) 50%,transparent)!important;opacity:1;transition:color .18s ease;
+}
+html body :is(input:not([type]),input:is([type=text],[type=search],[type=email],[type=password],[type=number],[type=url],[type=tel]),textarea):is(:hover,:focus),
+html body :is(.search,.sprav-search):is(:hover,:focus-within) :is(input,textarea) {color:var(--fg)!important}
+html body :is(input,textarea):is(:hover,:focus)::placeholder,
+html body :is(.search,.sprav-search):is(:hover,:focus-within) :is(input,textarea)::placeholder {color:var(--fg)!important}

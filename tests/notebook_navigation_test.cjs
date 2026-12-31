@@ -1,0 +1,70 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const context=vm.createContext({Intl,URLSearchParams,document:{addEventListener(type,callback){this.clickHandler=callback}},window:{addEventListener(){}},sessionStorage:{getItem(){return null}},readingOrder:rows=>rows.map((_,i)=>i)});
+vm.runInContext(fs.readFileSync('dist/notebook-catalog.js','utf8'),context);
+const entries=[{id:1,number:'327',years:[1929,1930,1934],description:'Космическое право',section:'additional',uncertain:false},{id:2,number:'32',years:[1953],description:'Текст с упоминанием 327',section:'urusvati',uncertain:false},{id:3,number:'325.1',years:[1955],description:'Беседы',section:'urusvati',uncertain:false},{id:4,number:'270б',years:[1951,1952,1953],description:'О центрах',section:'urusvati',uncertain:false},{id:5,number:'325.2',years:[],description:'1950-е',section:'working',uncertain:true}];context.entries=entries;
+function query(expression){const value=vm.runInContext(expression,context);return value===undefined?undefined:JSON.parse(JSON.stringify(value))}
+assert.deepEqual(query("notebookResults(entries,{q:'327'}).map(e=>e.number)"),['327']);
+assert.deepEqual(query("notebookResults(entries,{q:'тетрадь № 327'}).map(e=>e.number)"),['327']);
+assert.deepEqual(query("notebookResults(entries,{q:'325,1'}).map(e=>e.number)"),['325.1']);
+assert.deepEqual(query("notebookResults(entries,{q:'270б'}).map(e=>e.number)"),['270б']);
+assert.deepEqual(query("notebookResults(entries,{q:'космическое право'}).map(e=>e.number)"),['327']);
+assert.deepEqual(query("notebookResults(entries,{q:'1953'}).map(e=>e.number)"),['32','270б']);
+assert.deepEqual(query("notebookResults(entries,{q:'1950'}).map(e=>e.number)"),[]);
+assert.deepEqual(query("notebookResults(entries,{year:'1934'}).map(e=>e.number)"),['327']);
+assert.deepEqual(query("notebookResults(entries,{year:'uncertain'}).map(e=>e.number)"),['325.2']);
+assert.equal(query("notebookState({view:'bad',section:'<script>',year:'9999'}).view"),'topics');
+context.rows=[{navLabel:'1–3'},{navLabel:'20а'},{navLabel:'36–38'}];
+assert.equal(query("notebookSpreadIndex(rows,'20a')"),1);assert.equal(query("notebookSpreadIndex(rows,'36-38')"),2);assert.equal(query("notebookSpreadIndex(rows,'2')"),undefined);
+console.log('PASS: exact notebook lookup, decimal/Cyrillic numbers, dates, uncertain years, section filters and source spread labels');
+
+let prevented=false;
+context.link={closest:()=>context.root,hasAttribute:()=>true,dataset:{catalogBook:'1'}};
+context.root={closest:selector=>selector==='main'?{}:null};
+vm.runInContext("notebookBrowsers.set(root,{getState:()=>({view:'years',year:'1953'})})",context);
+context.sessionStorage.setItem=()=>{};
+context.history={state:{},replaceState(){}};context.location={href:'http://localhost/urusvati/'};
+context.document.clickHandler({target:{closest:()=>context.link},preventDefault(){prevented=true}});
+assert.equal(prevented,false,'Current notebook must remain openable from the main catalog');
+context.root.closest=selector=>selector==='.notebook-catalog-dialog'?{}:null;
+context.document.clickHandler({target:{closest:()=>context.link},preventDefault(){prevented=true}});
+assert.equal(prevented,true,'Current notebook in the reader panel closes the panel without resetting the spread');
+console.log('PASS: current notebook links distinguish catalog navigation from panel dismissal');
+context.esc=s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;');
+const filters=query("notebookFiltersMarkup(notebookState({year:'1953',section:'additional'}),true)");
+assert(filters.includes('<select aria-label="Год записей" data-filter-year>'));
+assert(filters.includes('<option value="1953" selected>1953 г.</option>'));
+assert(filters.includes('data-section=""'));assert(filters.includes('Дополнительные записи'));
+assert(!filters.includes('notebook-year-grid'));
+assert(!fs.readFileSync('dist/notebook-catalog.js','utf8').includes('Сбросить фильтры'));
+assert(!fs.readFileSync('dist/notebook-catalog.js','utf8').includes('notebook-fulltext'));
+assert(!fs.readFileSync('templates/notebook-catalog.html','utf8').includes('notebook-page-links'));
+console.log('PASS: native year select, selected state and section descriptions; removed catalogue actions stay absent');
+
+const countedFilters=query("notebookFiltersMarkup(notebookState({}),true,[{section:'additional'},{section:'additional'}],true)");
+assert(countedFilters.includes('<b>2</b>'));
+assert(countedFilters.includes('role="listbox" aria-label="Годы записей"'));
+assert(countedFilters.includes('data-year="1953"'));
+console.log('PASS: section counts and custom desktop years coexist with the native mobile select');
+
+const selectedSection=query("notebookFiltersMarkup(notebookState({section:'urusvati'}))");
+assert(selectedSection.includes('<span class="picker-label">Записи Урусвати</span>'));
+const notebookSource=fs.readFileSync('dist/notebook-catalog.js','utf8');
+assert(notebookSource.includes('placeholder="Перейти к странице…"'));
+assert(!notebookSource.includes("context.textContent='Тетрадь № '"));
+console.log('PASS: selected section labels and concise notebook page navigation');
+
+assert.equal(query("notebookState({}).view"),'topics');
+assert.equal(query("notebookState({view:'books'}).view"),'books');
+assert.equal(query("notebookState({year:'1953'}).view"),'books');
+assert.equal(query("notebookParams({view:'books'})"),'view=books');
+assert.equal(query("notebookParams({view:'topics'})"),'');
+console.log('PASS: collections default, explicit notebook routes and legacy year links');
+
+const sortedFilters=query("notebookFiltersMarkup(notebookState({sort:'date'}),false,[],false,true)");
+assert(sortedFilters.includes('data-toggle-sort aria-haspopup="listbox" aria-expanded="true"'));
+assert(sortedFilters.includes('data-sort="date">По дате записи'));
+assert(sortedFilters.includes('aria-selected="true" data-sort="date"'));
+assert(!sortedFilters.includes('notebook-sort-options'));
+assert(sortedFilters.indexOf('notebook-sort-control')<sortedFilters.lastIndexOf('</div>'));
+assert.equal(query("notebookParams({view:'books',year:'1953',section:'urusvati',sort:'date'})"),'view=books&year=1953&section=urusvati&sort=date');
+console.log('PASS: date sorting shares the compact filter bar and preserves bookmarkable year/section state');

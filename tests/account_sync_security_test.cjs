@@ -92,5 +92,33 @@ function setup() {
     assert(!heading.includes('<img'));
     assert(heading.includes('&lt;img'));
   }
+  // A failed initial state read can recover on reconnect without reloading the page.
+  {
+    const {context,run}=setup();let writes=0;
+    run("accountReady=false;accountBase=null;favorites=[{url:'/local',hash:'#read/67/1',text:'Local'}]");
+    context.accountRequest=async(path,data)=>{if(data){writes++;return {revision:1}}return {revision:0,state:empty()}};
+    context.refreshFormattedFavorite=async item=>item;context.renderAccountHeader=()=>{};
+    await run('syncAccountState()');assert.equal(run('accountReady'),true);assert.equal(writes,1);assert.equal(run('accountHasUnsyncedChanges()'),false);
+  }
+  // Concurrent devices merge once on revision conflict and finish cleanly.
+  {
+    const {context,run}=setup();let writes=0;
+    run("favorites=[{url:'/base',hash:'#read/67/0',text:'Base'},{url:'/local',hash:'#read/67/1',text:'Local'}];accountBase={favorites:[favorites[0]],library:emptyAccountState().library}");
+    context.accountRequest=async()=>{writes++;if(writes===1)throw Object.assign(new Error('Conflict'),{status:409,data:{revision:2,state:{...empty(),favorites:[{url:'/base',hash:'#read/67/0',text:'Base'},{url:'/remote',hash:'#read/67/2',text:'Remote'}]}}});return {revision:3}};
+    await run('syncAccountState()');assert.equal(writes,2);assert.equal(run('accountHasUnsyncedChanges()'),false);assert.equal(run('accountSyncError'),'');assert.equal(run('favorites.length'),3);
+  }
+  // Edits arriving during a write are included in the next write, never marked saved early.
+  {
+    const {context,run}=setup();let finish,writes=0;
+    run("favorites=[{url:'/one',hash:'#read/67/0',text:'One'}]");
+    context.accountRequest=async()=>{writes++;if(writes===1)return new Promise(resolve=>{finish=resolve});return {revision:3}};
+    const pending=run('syncAccountState()');run("favorites.push({url:'/two',hash:'#read/67/1',text:'Two'})");finish({revision:2});await pending;
+    assert.equal(writes,2);assert.equal(run('accountHasUnsyncedChanges()'),false);assert.equal(run('accountBase.favorites.length'),2);
+  }
+  // A deletion on this device survives an unrelated remote addition.
+  {
+    const {run}=setup();
+    assert.equal(run("mergeAccountList([{url:'/removed'}],[],[{url:'/removed'},{url:'/remote'}],'url').map(x=>x.url).join(',')"),'/remote');
+  }
   console.log('PASS: JS syntax, concurrent edits, account isolation and permanent-error retry guards');
 })().catch(error => {console.error(error); throw error;});

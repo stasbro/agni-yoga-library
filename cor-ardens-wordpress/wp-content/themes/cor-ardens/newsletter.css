@@ -1,0 +1,110 @@
+@font-face { font-family:'PT Sans'; src:url('assets/pt-sans.ttf') format('truetype'); font-display:swap; }
+/* Newsletter desktop and mobile layouts from MacBook Air - 2. */
+body #newsletter-dialog.newsletter-card {
+  box-sizing: border-box;
+  width: min(390px, calc(100vw - 32px));
+  max-width: 390px;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #d5d5d5;
+  border-radius: 16px;
+  background: #faf9f5;
+  color: #3d3d3a;
+  box-shadow: none;
+}
+body #newsletter-dialog.newsletter-card[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.newsletter-card::backdrop { background: #0003; backdrop-filter: blur(3px); }
+.newsletter-card .newsletter-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 389 / 435;
+  object-fit: cover;
+  object-position: 50% 66%;
+  border-radius: 0;
+}
+.newsletter-card .newsletter-copy {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 24px 20px 30px 25px;
+}
+body #newsletter-dialog.newsletter-card .newsletter-dialog-heading { margin: 0 0 7px; }
+body #newsletter-dialog.newsletter-card .newsletter-dialog-heading h2 {
+  margin: 0;
+  font: 700 42px/40px 'Agipo Bold Condensed', Agipo, sans-serif !important;
+  text-transform: uppercase;
+  color: #3d3d3a;
+}
+body #newsletter-dialog.newsletter-card .newsletter-copy > p {
+  margin: 0;
+  font: 400 16px/20px "PT Sans", Agipo, sans-serif;
+  color: #000;
+}
+body #newsletter-dialog.newsletter-card .home-newsletter-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 108px;
+  gap: 6px;
+  width: 100%;
+  margin: 33px 0 0;
+}
+body #newsletter-dialog.newsletter-card .home-newsletter-form :is(input, button) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid #dcd9c9;
+  border-radius: 6px;
+  font: 400 14px/19px "PT Sans", Agipo, sans-serif;
+}
+body #newsletter-dialog.newsletter-card .home-newsletter-form input {
+  background: #f0eee5;
+  color: #3d3d3a;
+}
+body #newsletter-dialog.newsletter-card input::placeholder { color: #505050; opacity: 1; }
+body #newsletter-dialog.newsletter-card .home-newsletter-form button {
+  background: #000;
+  border-color: #000;
+  color: #fff !important;
+}
+body #newsletter-dialog.newsletter-card .home-newsletter-form button:hover { background: #3d3d3a; }
+body #newsletter-dialog.newsletter-card .home-newsletter-form button:disabled { opacity: .6; }
+.newsletter-card .newsletter-status { grid-column: 1 / -1; margin: 0; font: 400 14px/20px Agipo, sans-serif; }
+.newsletter-card .newsletter-status:empty { display: none; }
+body #newsletter-dialog.newsletter-card [data-newsletter-close] {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: #faf9f5;
+  color: #3d3d3a;
+}
+.newsletter-card [data-newsletter-close] svg { width: 16px; height: 16px; fill: none; stroke: currentColor; }
+body main.figma-pages .journal-article-intro {
+  max-width: 609px;
+  margin: 0 auto 32px;
+  font: 400 18px/1.55 Agipo, sans-serif;
+}
+.journal-article-intro p { margin: 0 0 1em; }
+.journal-article-intro p:last-child { margin-bottom: 0; }
+@media(max-width:365px){
+ body #newsletter-dialog.newsletter-card .home-newsletter-form {grid-template-columns:1fr;}
+}

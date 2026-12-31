@@ -1,0 +1,31 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const context=vm.createContext({URLSearchParams,notebookNormalize:s=>String(s||'').toLowerCase().replace(/ё/g,'е'),esc:s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;')});
+vm.runInContext(fs.readFileSync('dist/topic-collections.js','utf8'),context);
+context.post={id:'1',date:'',excerpts:[{text:'Психическая энергия',notebook:'52',page:'12'}]};
+assert.equal(vm.runInContext("collectionPostMatches(post,'ЭНЕРГИЯ')",context),true);
+assert.equal(vm.runInContext("collectionPostMatches(post,'Марс')",context),false);
+assert.equal(vm.runInContext("collectionPlainHTML('[Слово] <script>')",context),'<span class="source-bracket">[Слово]</span> &lt;script&gt;');
+assert.equal(vm.runInContext("collectionState(encodeURIComponent('page=-4&q=Космос&post=4160')).page",context),1);
+assert.equal(vm.runInContext("collectionRoute(244,{page:2,q:'Космос',post:'4160'}).startsWith('#collection/244/')",context),true);
+console.log('PASS: collection filtering, escaping, source bracket styling and return-state encoding');
+
+context.topic={posts:[{id:'11',date:'',excerpts:[{text:'Марс'}]},{id:'22',date:'',excerpts:[{text:'Космос'}]}]};
+assert.equal(vm.runInContext("collectionSelection(topic,{page:1,post:'22',q:''}).post.id",context),'22');
+assert.equal(vm.runInContext("collectionSelection(topic,{page:999,post:'',q:''}).post.id",context),'22');
+assert.equal(vm.runInContext("collectionSelection(topic,{page:999,post:'11',q:'Космос'}).post.id",context),'22');
+assert.equal(vm.runInContext("collectionSelection(topic,{page:1,post:'',q:'Нет'}).post",context),undefined);
+console.log('PASS: one material per page, exact return post, last-page clamping and filtered selection');
+context.topic={posts:[{id:'376',date:'',excerpts:[]},{id:'1504',date:'',excerpts:[{text:'Медицина'}]}]};
+assert.equal(vm.runInContext("collectionSelection(topic,collectionState()).post.id",context),'1504');
+assert.equal(vm.runInContext("collectionSelection(topic,collectionState(encodeURIComponent('post=376'))).post.id",context),'376');
+assert.equal(vm.runInContext("collectionSelection(topic,collectionState(encodeURIComponent('page=1'))).post.id",context),'376');
+assert.equal(vm.runInContext("collectionParams(collectionState()).toString()",context),'');
+assert.equal(vm.runInContext("collectionParams(collectionState('page%3D1')).toString()",context),'page=1');
+context.topic.posts[1].excerpts=[];
+assert.equal(vm.runInContext("collectionSelection(topic,collectionState()).post.id",context),'376');
+console.log('PASS: default selects first readable post without changing explicit links');
+
+vm.runInContext(fs.readFileSync('dist/display-dates.js','utf8').split('function formatDisplayDates')[0],context);
+assert.equal(vm.runInContext("collectionSourceDate({date:'24.10.1924'}, {})",context),'24 октября, 1924г');
+assert.equal(vm.runInContext("collectionSourceDate({}, {date:''})",context),'');
+console.log('PASS: source dates use the requested caption format without inventing missing dates');

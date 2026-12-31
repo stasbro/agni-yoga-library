@@ -19,6 +19,15 @@ class StateSecurityTest(unittest.TestCase):
             self.service.validate_state(state)
         self.assertEqual(caught.exception.status, 400)
 
+    def test_revision_conflict_preserves_remote_changes_and_account_isolation(self):
+        first={'id':'reader-a'};other={'id':'reader-b'}
+        self.assertEqual(self.service.save_state(first,{'revision':0,'state':self.state})['revision'],1)
+        with self.assertRaises(AccountError) as conflict:
+            self.service.save_state(first,{'revision':0,'state':{**self.state,'favorites':[]}})
+        self.assertEqual(conflict.exception.status,409)
+        self.assertEqual(self.service.state(first)['state']['favorites'],self.state['favorites'])
+        self.assertEqual(self.service.state(other)['state']['favorites'],[])
+
     def test_route_and_map_keys(self):
         for route in ['#read/67/2\" onclick=\"alert(1)', '#read/../../private', '#notebook/javascript:alert(1)']:
             state = copy.deepcopy(self.state)
@@ -27,6 +36,14 @@ class StateSecurityTest(unittest.TestCase):
         state = copy.deepcopy(self.state)
         state['library']['items']['__proto__'] = {'annotations': []}
         self.assert_invalid(state)
+
+    def test_collection_favorite_links_are_narrowly_validated(self):
+        state = copy.deepcopy(self.state)
+        state['favorites'][0]['hash'] = '#collection/244/post%3D4160'
+        self.service.validate_state(state)
+        for link in ['#collection/244/post%3D<script>', '#collection/244/post%3D4160%26q%3Danything', '#collection/../post%3D4160']:
+            state['favorites'][0]['hash'] = link
+            self.assert_invalid(state)
 
     def test_annotation_limits(self):
         for start, end in [(-1, 5), (5, 4), (False, 5), (0, 10000001)]:

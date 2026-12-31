@@ -1,0 +1,183 @@
+body main#app.cor-book-catalog {
+    --bc-surface: #f5f4ec;
+    --bc-card-surface: #f0eee6;
+    --bc-subtle: #665f56;
+    --bc-ink: #8d4936;
+    --bc-hairline: #dedbd1;
+    font-family: Agipo, Arial, sans-serif;
+}
+body.dark main#app.cor-book-catalog {
+    --bc-surface: #34332e;
+    --bc-card-surface: #34332e;
+    --bc-subtle: #c4c1b7;
+    --bc-ink: #ffa483;
+    --bc-hairline: #5d5a50;
+}
+body main#app.cor-book-index { padding: 0 0 64px; }
+.cor-catalog-search { margin: 0 0 24px; }
+body main#app .cor-catalog-search .search {
+    box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%;
+    height: 40px; padding: 0 10px;
+}
+body main#app .cor-catalog-search input[type=search] {
+    flex: 1 1 auto; min-width: 0; height: 100%; padding: 0;
+    font: 16px/22px Agipo,Arial,sans-serif; background: transparent !important;
+    border: 0; outline: 0; box-shadow: none; color: inherit;
+}
+.cor-catalog-search-submit {
+    display: inline-grid; place-items: center; width: 30px; height: 34px; flex: 0 0 auto;
+    padding: 4px; background: transparent; border: 0; color: inherit; cursor: pointer;
+}
+.cor-catalog-search :is(svg), .cor-bc-more svg {
+    display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5;
+}
+.cor-catalog-search-clear { font: 14px/20px Agipo,Arial,sans-serif; white-space: nowrap; }
+.cor-bc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 40px; }
+main.cor-book-catalog :is(.cor-bc-more, .cor-bc-card) {
+    color: inherit; text-decoration: none;
+}
+body main#app.cor-book-index .cor-bc-chips .information-button {
+    height: 32px; white-space: nowrap;
+}
+body:not(.dark) main#app.cor-book-index .cor-bc-chips .information-button:not([aria-current]):not(:hover) {
+    background: #F5F4EC; border-color: #F5F4EC;
+}
+body main#app.cor-book-index .cor-bc-chips .information-button[aria-current="page"] {
+    background: #000; border-color: #000; color: #faf9f5 !important;
+}
+.cor-catalog-search-clear[hidden] { display: none; }
+.cor-bc-shelf + .cor-bc-shelf { margin-top: 64px; }
+.cor-bc-heading { margin-bottom: 20px; }
+.cor-book-index .cor-bc-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.cor-bc-heading-actions { display: flex; }
+body main#app.cor-book-catalog .cor-bc-heading h2 {
+    font: 400 clamp(28px, 4vw, 40px)/1.2 Agipo,Arial,sans-serif;
+    margin: 0; text-align: left; color: var(--bc-ink);
+}
+body main#app.cor-book-index .cor-bc-heading h2 > a { color: var(--bc-ink) !important; }
+body main#app.cor-book-index .cor-bc-heading h2 > a:hover { text-decoration: underline; text-underline-offset: .14em; }
+.cor-bc-heading p { margin: 6px 0 0; font: 400 14px/18px Agipo,Arial,sans-serif; color: var(--bc-subtle); }
+body main.figma-pages .home-journal-grid.cor-bc-grid { list-style: none; column-gap: 20px; row-gap: 40px; }
+.cor-bc-book { min-width: 0; margin: 0; }
+.cor-bc-card { display: block; min-width: 0; height: 100%; }
+body main.figma-pages .home-journal-grid .journal-visual.cor-bc-cover {
+    width: 100%; background: var(--bc-card-surface); padding: 24px; margin-bottom: 18px;
+}
+body main.figma-pages .home-journal-grid .journal-visual.cor-bc-cover :is(img, .cor-bc-fire-cover) {
+    width: auto; height: auto; max-width: 88%; max-height: 230px;
+    object-fit: contain; border-radius: 4px;
+}
+/* Let the warm card surface show through white in catalog artwork. */
+body main.figma-pages .journal-visual.cor-bc-cover-image { isolation: isolate; }
+body:not(.dark) main.figma-pages .journal-visual.cor-bc-cover-image img { mix-blend-mode: multiply; }
+.cor-bc-fire-cover { color: #9f323f; }
+body.dark .cor-bc-fire-cover { color: #db6876; }
+body main.figma-pages .home-journal-grid .journal-visual.cor-bc-cover-written {
+    position: relative; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 6px;
+    padding: 27px; color: var(--fg); overflow: hidden;
+}
+.cor-bc-cover-written::before {
+    content: ""; position: absolute; inset: 14px; border: 1px solid currentColor; opacity: .23;
+    border-radius: 2px; pointer-events: none;
+}
+.cor-bc-cover-series { font-size: 11px; line-height: 1.2; text-transform: uppercase; letter-spacing: .075em; }
+.cor-bc-cover-title { font: 400 clamp(22px, 3vw, 32px)/1.1 Agipo,Arial,sans-serif; overflow-wrap: anywhere; }
+.cor-bc-cover-mark { align-self: end; font: 400 11px/1 Agipo,Arial,sans-serif; letter-spacing: .08em; }
+body main#app.cor-book-index .home-journal-grid h3.cor-bc-card-title {
+    font: 400 20px/1.2 Agipo,Arial,sans-serif !important; text-transform: none;
+    margin: 0 0 8px; overflow-wrap: anywhere;
+}
+.cor-bc-credit { font: 400 16px/22px Agipo,Arial,sans-serif; color: var(--bc-subtle); }
+.cor-bc-source { margin-top: 5px; color: var(--bc-ink); font-size: 12px; }
+.cor-bc-card:hover .cor-bc-card-title { opacity: .64; }
+.cor-book-catalog :is(a,button,select):focus-visible { outline: 2px solid var(--bc-ink); outline-offset: 3px; }
+.cor-bc-empty { border-radius: 8px; padding: 24px; background: var(--bc-surface); margin: 0; }
+.cor-bc-load-more { margin-top: 28px; display: grid; justify-items: center; gap: 8px; }
+.cor-bc-load-more .information-button[aria-disabled="true"] { opacity: .6; cursor: progress; }
+.cor-bc-load-more .cor-bc-load-error { margin: 0; color: var(--bc-ink); }
+.cor-bc-more { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; font-size: 14px; }
+main.cor-book-catalog .cor-bc-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+main.cor-book-catalog .cor-bc-more { color: var(--bc-ink) !important; }
+.site-header .library-menu .library-all-books { border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+@media (max-width: 599px) {
+    .cor-bc-chips { flex-wrap: nowrap; overflow-x: auto; padding: 4px 4px 8px; margin: 0 -4px 30px; }
+    .cor-bc-chips a { flex: 0 0 auto; }
+    .cor-bc-shelf + .cor-bc-shelf { margin-top: 48px; }
+    body main.figma-pages .home-journal-grid .journal-visual.cor-bc-cover { height: 300px; margin-bottom: 12px; }
+}
+/* Standalone volume picker retains its layout. */
+body main#app.cor-diary-catalog {
+    width: calc(100% - 2 * var(--shell-gutter, 20px)); max-width: 1144px !important;
+    margin: 0 auto; padding: clamp(24px, 3.1vw, 46px) 0 72px !important;
+}
+.cor-bc-breadcrumb { margin: 0 0 16px; font-size: 14px; }
+.cor-bc-breadcrumb a { text-underline-offset: 3px; }
+.cor-bc-intro { margin-bottom: 26px; }
+.cor-bc-kicker { color: var(--bc-ink); font-size: 12px; letter-spacing: .075em; text-transform: uppercase; }
+body main#app.cor-diary-catalog h1 {
+    font: 700 clamp(47px, 6.4vw, 78px)/.96 "Agipo Bold Condensed",Agipo,Arial,sans-serif !important;
+    letter-spacing: -.04em; margin: 12px 0 15px; text-align: left;
+}
+.cor-diary-catalog .cor-bc-shelf { margin-top: 38px; }
+.cor-diary-select {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; max-width: 510px; align-items: end;
+    gap: 12px; padding: 16px; border-radius: 10px; background: var(--bc-surface);
+}
+.cor-diary-select label { display: grid; gap: 5px; min-width: 0; margin: 0; font-size: 13px; }
+.cor-diary-select :is(select,button) {
+    box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px 11px;
+    font: 400 14px/1.25 Agipo,Arial,sans-serif; border: 1px solid var(--bc-hairline);
+    border-radius: 6px; background: var(--bg); color: var(--fg); margin: 0;
+}
+.cor-diary-select button { background: var(--fg); color: var(--bg); border-color: var(--fg); padding-inline: 19px; cursor: pointer; }
+.dark .cor-diary-select select { color-scheme: dark; }
+.cor-diary-links { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+@media (max-width: 420px) { .cor-diary-select { grid-template-columns: 1fr; } }
+body main#app.cor-book-index .cor-catalog-heading h1 {
+    font: 700 48px/48px "Agipo Bold Condensed",Agipo,Arial,sans-serif !important;
+    text-align: left;
+}
+body main#app.cor-book-index .cor-bc-heading h2 {
+    font: 700 42px/1.04 "Agipo Bold Condensed",Agipo,Arial,sans-serif !important;
+    color: var(--fg) !important;
+    text-transform: uppercase;
+}
+body main#app.cor-book-index .cor-bc-heading h2 > a { color: inherit !important; }
+
+/* The overview uses one scrollable row per shelf; filtered results retain the grid. */
+body main.figma-pages .home-journal-grid.cor-bc-strip {
+    --bc-shelf-width: calc((100% - 75px) / 4.25);
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--bc-shelf-width);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+    padding-bottom: 8px;
+}
+.cor-bc-strip > li { scroll-snap-align: start; }
+.cor-bc-strip :focus-visible, .cor-bc-strip:focus-visible { outline: 2px solid var(--bc-ink); outline-offset: -2px; }
+.cor-bc-carousel-controls {
+    display: flex; gap: 8px; margin-inline-start: auto; flex: 0 0 auto;
+}
+.cor-bc-carousel-controls[hidden] { display: none; }
+.cor-bc-carousel-arrow {
+    box-sizing: border-box;
+    display: grid; place-items: center;
+    width: 40px; height: 40px; padding: 0; margin: 0;
+    border: 1px solid var(--bc-hairline); border-radius: 50%;
+    background: var(--bc-card-surface); color: var(--fg); cursor: pointer;
+}
+.cor-bc-carousel-arrow svg {
+    width: 20px; height: 20px; fill: none; stroke: currentColor;
+    stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+.cor-bc-carousel-arrow[aria-disabled="true"] { opacity: .42; cursor: default; }
+.cor-bc-carousel-arrow[aria-disabled="false"]:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+@media (max-width: 1050px) {
+    body main.figma-pages .home-journal-grid.cor-bc-strip { --bc-shelf-width: calc((100% - 28px) / 2.4); }
+}
+@media (max-width: 599px) {
+    body main.figma-pages .home-journal-grid.cor-bc-strip { --bc-shelf-width: 78%; }
+    .cor-bc-carousel-arrow { width: 44px; height: 44px; }
+}

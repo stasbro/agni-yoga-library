@@ -117,7 +117,7 @@ class AccountService:
   if not isinstance(state,dict) or not isinstance(state.get('favorites'),list) or len(state['favorites'])>5000:fail('Некорректный формат избранного')
   for item in state['favorites']:
    if not isinstance(item,dict) or not safe_key(item.get('url')) or not isinstance(item.get('text'),str) or len(item['text'])>500000:fail('Некорректная карточка')
-   if not isinstance(item.get('hash'),str) or not re.fullmatch(r'\#(?:read|worlds|worlds-page|notebook)/[0-9]+(?:/[0-9]+){0,2}',item['hash']):fail('Некорректная ссылка карточки')
+   if not isinstance(item.get('hash'),str) or not re.fullmatch(r'(?:\#(?:read|worlds|worlds-page|notebook)/[0-9]+(?:/[0-9]+){0,2}|\#collection/[0-9]+/post%3D[0-9]+)',item['hash']):fail('Некорректная ссылка карточки')
    for key in ('book','title','date','coordinate','roman','navLabel','displayTitle'):
     if key in item and item[key] is not None and (not isinstance(item[key],str) or len(item[key].encode())>10000):fail('Некорректный заголовок карточки')
    if item.get('number') is not None and (type(item['number']) not in (str,int) or len(str(item['number']))>100):fail('Некорректный номер параграфа')

@@ -1,0 +1,89 @@
+<?php
+/** Private reader accounts. No public user data or email delivery in local mode. */
+defined('ABSPATH')||exit;
+// A dedicated editor entrance, independent of the public reader sign-in.
+add_action('template_redirect',function(){
+ $path=trim((string)wp_parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH),'/');
+ $base=trim((string)wp_parse_url(home_url('/'),PHP_URL_PATH),'/');
+ if($base&&str_starts_with($path,$base.'/'))$path=substr($path,strlen($base)+1);
+ if($path==='wpadmin'){wp_safe_redirect(admin_url(),302);exit;}
+},-20);
+function ayl_personal_empty(){return ['favorites'=>[],'library'=>['categories'=>[],'removedCategories'=>[],'items'=>(object)[]],'bookmarks'=>[]];}
+function ayl_personal_read($id){global $wpdb;$raw=$wpdb->get_var($wpdb->prepare("SELECT option_value FROM $wpdb->options WHERE option_name=%s",'ayl_personal_'.(int)$id));return $raw?json_decode($raw,true):['revision'=>0,'state'=>ayl_personal_empty()];}
+function ayl_personal_write($id,$revision,$state){
+ $error=ayl_personal_validate($state);if(is_wp_error($error))return $error;
+ global $wpdb;$key='ayl_personal_'.(int)$id;$raw=$wpdb->get_var($wpdb->prepare("SELECT option_value FROM $wpdb->options WHERE option_name=%s",$key));$current=$raw?json_decode($raw,true):['revision'=>0];
+ if($current['revision']!==$revision)return new WP_Error('revision','Данные обновились на другом устройстве.',['status'=>409,'current'=>ayl_personal_read($id)]);
+ $state['library']['items']=(object)$state['library']['items'];$next=wp_json_encode(['revision'=>$revision+1,'state'=>$state],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+ $ok=$raw?$wpdb->query($wpdb->prepare("UPDATE $wpdb->options SET option_value=%s WHERE option_name=%s AND option_value=%s",$next,$key,$raw)):add_option($key,$next,'',false);
+ wp_cache_delete($key,'options');if($ok&&$raw){$history=get_user_meta($id,'_ayl_personal_history',true)?:[];$history[]=['at'=>time(),'value'=>json_decode($raw,true)];update_user_meta($id,'_ayl_personal_history',wp_slash(array_slice($history,-20)));}if(!$ok)return new WP_Error('revision','Повторите сохранение.',['status'=>409,'current'=>ayl_personal_read($id)]);return ['revision'=>$revision+1];
+}
+function ayl_personal_validate($state){
+ $bad=fn()=>new WP_Error('state','Некорректный формат личных записей.',['status'=>400]);
+ if(!is_array($state)||!is_array($state['favorites']??null)||count($state['favorites'])>5000||!is_array($state['bookmarks']??[])||count($state['bookmarks']??[])>10000)return $bad();
+ if(strlen(wp_json_encode($state))>12*1024*1024)return new WP_Error('size','Личные записи слишком велики.',['status'=>413]);
+ $key=fn($s)=>is_string($s)&&strlen($s)>0&&strlen($s)<=2000&&!in_array($s,['__proto__','prototype','constructor'],true)&&!preg_match('/[\x00-\x1f\x7f]/',$s);
+ foreach($state['favorites'] as $row){if(!is_array($row)||!$key($row['url']??null)||!is_string($row['text']??null)||strlen($row['text'])>1500000||!is_string($row['hash']??null)||!preg_match('~^#(?:read|worlds|worlds-page|notebook|collection|wp)/[0-9]+(?:/[0-9]+|/post%3D[0-9]+){0,2}$~D',$row['hash']))return $bad();foreach(['html','formattedHTML'] as $field)if(isset($row[$field])&&(!is_string($row[$field])||strlen($row[$field])>1500000))return $bad();}
+ foreach($state['bookmarks']??[] as $row)if(!is_array($row)||!$key($row['hash']??null)||!preg_match('~^#(?:read|worlds|worlds-page|notebook|collection|wp)/[0-9]+(?:/[0-9]+|/post%3D[0-9]+){0,2}$~D',$row['hash']))return $bad();
+ $lib=$state['library']??null;if(!is_array($lib)||!is_array($lib['categories']??null)||!(is_array($lib['items']??null)||is_object($lib['items']??null))||count($lib['categories'])>500||count((array)$lib['items'])>10000)return $bad();
+ foreach(array_merge($lib['categories'],$lib['removedCategories']??[]) as $cat)if(!is_array($cat)||!$key($cat['id']??null)||!is_string($cat['name']??null)||mb_strlen($cat['name'])<1||mb_strlen($cat['name'])>100)return $bad();
+ foreach((array)$lib['items'] as $url=>$entry){if(!$key((string)$url)||!is_array($entry)||!is_string($entry['category']??'')||!is_array($entry['annotations']??[])||count($entry['annotations']??[])>1000)return $bad();foreach($entry['annotations']??[] as $note)if(!is_array($note)||!$key($note['id']??null)||!is_string($note['quote']??null)||!is_int($note['start']??null)||!is_int($note['end']??null)||$note['start']<0||$note['end']<=$note['start']||$note['end']>10000000||!is_string($note['comment']??'')||mb_strlen($note['comment']??'')>10000)return $bad();}return true;
+}
+function ayl_account_local(){return wp_get_environment_type()==='local'&&in_array($_SERVER['REMOTE_ADDR']??'', ['127.0.0.1','::1'],true);}
+function ayl_account_origin($r){$origin=$r->get_header('origin');$home=wp_parse_url(home_url());$expected=$home['scheme'].'://'.$home['host'].(isset($home['port'])?':'.$home['port']:'');return $origin===$expected;}
+function ayl_account_current(){ $id=wp_validate_auth_cookie('','logged_in');if($id)wp_set_current_user($id);return $id?(int)$id:0; }
+function ayl_account_public($id){$u=get_userdata($id);return ['id'=>(string)$id,'name'=>$u->display_name,'email'=>$u->user_email,'journal'=>function_exists('CorArdens\\Desk\\author_access') ? (\CorArdens\Desk\chief()?'Редакторская':(\CorArdens\Desk\author_access($id)?'Авторская':'')) : '','adminUrl'=>user_can($u,'manage_options')?admin_url():null,'canEdit'=>user_can($u,'edit_posts'),'canMigrate'=>user_can($u,'manage_options'),'legacyId'=>(string)get_user_meta($id,'_ayl_legacy_local_id',true)];}
+function ayl_account_guard($r,$write=true){$id=ayl_account_current();if(!$id)return new WP_Error('login','Войдите в профиль.',['status'=>401]);if($r->get_header('x-account-id')!==(string)$id)return new WP_Error('owner','Профиль изменился. Обновите страницу.',['status'=>409]);if($write&&(!ayl_account_origin($r)||!wp_verify_nonce($r->get_header('x-csrf-token'),'ayl_personal_'.$id)))return new WP_Error('csrf','Обновите страницу и повторите попытку.',['status'=>403]);return true;}
+function ayl_account_reply($id){$value=ayl_personal_read($id);$value['user']=ayl_account_public($id);$value['csrf']=wp_create_nonce('ayl_personal_'.$id);$value['state']['library']['items']=(object)$value['state']['library']['items'];if(current_user_can('manage_options'))$value['bridgeOwners']=array_values(array_filter(array_map(fn($u)=>(string)get_user_meta($u->ID,'_ayl_legacy_local_id',true),get_users(['meta_key'=>'_ayl_legacy_local_id']))));$value['favoriteHTML']=[];foreach($value['state']['favorites'] as $row)$value['favoriteHTML'][$row['url']]=wp_kses_post($row['formattedHTML']??$row['html']??'');return $value;}
+function ayl_account_throttle($email){
+ global $wpdb;$bucket='ayl_auth_rate_'.hash('sha256',($_SERVER['REMOTE_ADDR']??'').'|'.gmdate('YmdH'));for($i=0;$i<4;$i++){$raw=$wpdb->get_var($wpdb->prepare("SELECT option_value FROM $wpdb->options WHERE option_name=%s",$bucket));$n=(int)$raw;if($n>=15)return false;$ok=$raw!==null?$wpdb->query($wpdb->prepare("UPDATE $wpdb->options SET option_value=%s WHERE option_name=%s AND option_value=%s",(string)($n+1),$bucket,$raw)):add_option($bucket,'1','',false);if($ok)break;}
+ if(empty($ok))return false;
+ $key='ayl_auth_email_'.hash('sha256',$email);$last=(int)get_option($key,0);if(time()-$last<60)return false;update_option($key,time(),false);return true;
+}
+// A reader promoted to an editorial role must use WordPress authentication.
+function ayl_reader_otp_allowed($user) {
+    return $user && get_user_meta($user->ID, '_ayl_otp_enabled', true)
+        && !array_diff($user->roles, ['subscriber']) && !user_can($user, 'edit_posts')
+        && !user_can($user, 'manage_options') && !is_super_admin($user->ID);
+}
+function ayl_account_request($r){
+ if(!ayl_account_origin($r))return new WP_Error('origin','Недопустимый источник запроса.',['status'=>403]);
+ $email=strtolower(trim((string)$r['email']));$name=trim((string)$r['name']);$mode=$r['mode']??'login';if(!is_email($email)||sanitize_email($email)!==$email||strlen($email)>254||!in_array($mode,['login','register'],true))return new WP_Error('email','Проверьте почту.',['status'=>400]);if($mode==='register'&&(!mb_strlen($name)||mb_strlen($name)>60||preg_match('/[\x00-\x1f]/',$name)))return new WP_Error('name','Укажите имя длиной до 60 символов.',['status'=>400]);
+ $existing=get_user_by('email',$email);if($existing&&!ayl_reader_otp_allowed($existing))return new WP_Error('login','Для этого аккаунта используйте обычный вход WordPress.',['status'=>403]);if(!$existing&&$mode==='login')return new WP_Error('login','Такой адрес не найден. Выберите регистрацию.',['status'=>404]);if(!ayl_account_throttle($email))return new WP_Error('rate','Новый код можно запросить через минуту.',['status'=>429]);
+ $id=bin2hex(random_bytes(24));$code=(string)random_int(10000,99999);$data=['email'=>$email,'name'=>$name,'digest'=>wp_hash($id.':'.$code),'expires'=>time()+600,'attempts'=>0,'used'=>false];add_option('ayl_auth_code_'.$id,wp_json_encode($data),'',false);
+ if(ayl_account_local()){$folder='/migration/account-mailbox';if(!is_dir($folder))mkdir($folder,0700,true);file_put_contents($folder.'/'.$id.'.json',wp_json_encode(['challenge'=>$id,'email'=>$email,'code'=>$code,'created'=>time()]),LOCK_EX);chmod($folder.'/'.$id.'.json',0600);$sent=true;}else{$sent=wp_mail($email,'Код входа в библиотеку',"Ваш код: $code\nДействует 10 минут.");}
+ if(!$sent){delete_option('ayl_auth_code_'.$id);return new WP_Error('mail','Не удалось отправить письмо. Попробуйте позже.',['status'=>503]);}return ['challenge'=>$id,'retryAfter'=>60,'mailMode'=>ayl_account_local()?'local':'mail'];
+}
+function ayl_account_verify($r){
+ if(!ayl_account_origin($r))return new WP_Error('origin','Недопустимый источник запроса.',['status'=>403]);$id=(string)$r['challenge'];if(!preg_match('/^[a-f0-9]{48}$/D',$id))return new WP_Error('code','Код истёк.',['status'=>400]);global $wpdb;$key='ayl_auth_code_'.$id;
+ for($try=0;$try<4;$try++){$raw=$wpdb->get_var($wpdb->prepare("SELECT option_value FROM $wpdb->options WHERE option_name=%s",$key));$row=$raw?json_decode($raw,true):null;if(!$row||$row['used']||$row['expires']<time())return new WP_Error('code','Код истёк. Запросите новый.',['status'=>400]);if($row['attempts']>=5)return new WP_Error('attempts','Попытки закончились. Запросите новый код.',['status'=>429]);$row['attempts']++;$valid=preg_match('/^[0-9]{5}$/D',(string)$r['code'])&&hash_equals($row['digest'],wp_hash($id.':'.$r['code']));$row['used']=(bool)$valid;$ok=$wpdb->query($wpdb->prepare("UPDATE $wpdb->options SET option_value=%s WHERE option_name=%s AND option_value=%s",wp_json_encode($row),$key,$raw));wp_cache_delete($key,'options');if($ok)break;}
+ if(!$ok)return new WP_Error('retry','Повторите попытку.',['status'=>409]);if(!$valid)return new WP_Error('code','Неверный код.',['status'=>400]);$u=get_user_by('email',$row['email']);if($u&&!ayl_reader_otp_allowed($u))return new WP_Error('login','Используйте обычный вход WordPress.',['status'=>403]);if(!$u){$new=wp_insert_user(['user_login'=>'reader_'.bin2hex(random_bytes(10)),'user_pass'=>wp_generate_password(64,true,true),'user_email'=>$row['email'],'display_name'=>$row['name'],'role'=>'subscriber']);if(is_wp_error($new))return new WP_Error('create','Не удалось создать профиль.',['status'=>500]);update_user_meta($new,'_ayl_otp_enabled',true);$u=get_userdata($new);}
+ if(!ayl_reader_otp_allowed($u))return new WP_Error('login','Используйте вход WordPress.',['status'=>403]);
+ wp_set_current_user($u->ID);wp_set_auth_cookie($u->ID,true,is_ssl());return ['ok'=>true];
+}
+add_action('rest_api_init',function(){
+ $root='/account/';register_rest_route('agni/v1',$root.'session',['methods'=>'GET','permission_callback'=>'__return_true','callback'=>function(){ $id=ayl_account_current();return $id?ayl_account_reply($id):['user'=>null,'mailMode'=>ayl_account_local()?'local':'mail'];}]);
+ foreach(['request','verify'] as $action)register_rest_route('agni/v1',$root.$action,['methods'=>'POST','permission_callback'=>'__return_true','callback'=>'ayl_account_'.$action]);
+ register_rest_route('agni/v1',$root.'state',[['methods'=>'GET','permission_callback'=>fn($r)=>ayl_account_guard($r,false),'callback'=>fn()=>ayl_account_reply(get_current_user_id())],['methods'=>'POST','permission_callback'=>fn($r)=>ayl_account_guard($r),'callback'=>fn($r)=>ayl_personal_write(get_current_user_id(),$r['revision'],$r['state'])]]);
+ register_rest_route('agni/v1',$root.'profile',['methods'=>'POST','permission_callback'=>fn($r)=>ayl_account_guard($r),'callback'=>function($r){$name=trim((string)$r['name']);if(!$name||mb_strlen($name)>60)return new WP_Error('name','Проверьте имя.',['status'=>400]);$id=get_current_user_id();wp_update_user(['ID'=>$id,'display_name'=>$name]);return ['user'=>ayl_account_public($id)];}]);
+ register_rest_route('agni/v1',$root.'logout',['methods'=>'POST','permission_callback'=>fn($r)=>ayl_account_guard($r),'callback'=>function(){wp_logout();return ['ok'=>true];}]);
+ register_rest_route('agni/v1',$root.'local-mail/(?P<id>[a-f0-9]{48})',['methods'=>'GET','permission_callback'=>fn()=>ayl_account_local(),'callback'=>function($r){$path='/migration/account-mailbox/'.$r['id'].'.json';if(!is_file($path))return new WP_Error('missing','Письмо не найдено.',['status'=>404]);$mail=json_decode(file_get_contents($path),true);if(time()-$mail['created']>600)return new WP_Error('expired','Код истёк.',['status'=>410]);return ['code'=>$mail['code']];}]);
+});
+add_filter('rest_post_dispatch',function($response,$server,$r){if(str_starts_with($r->get_route(),'/agni/v1/account/')){$response->header('Cache-Control','no-store, private');$response->header('Vary','Cookie');}return $response;},10,3);
+add_action('wp_enqueue_scripts',function(){wp_enqueue_script('ayl-accounts',plugins_url('accounts.js',__FILE__),['cor-ardens'],filemtime(__DIR__.'/accounts.js'),true);wp_enqueue_style('ayl-accounts',plugins_url('accounts.css',__FILE__),['cor-ardens'],filemtime(__DIR__.'/accounts.css'));wp_localize_script('ayl-accounts','aylAccounts',['api'=>rest_url('agni/v1/account/'),'home'=>home_url('/'),'local'=>wp_get_environment_type()==='local','legacyOrigin'=>'http://127.0.0.1:8765','bridgeReady'=>(bool)get_option('ayl_legacy_bridge_ready',false)]);});
+add_shortcode('ayl_profile',fn()=>'<div data-reader-profile></div>');
+add_filter('rest_pre_dispatch',function($result,$server,$r){if(str_starts_with($r->get_route(),'/agni/v1/account/')){if(($r->get_header('origin')&&!ayl_account_origin($r)) || $r->get_header('sec-fetch-site')==='cross-site')return new WP_Error('origin','Недопустимый источник запроса.',['status'=>403]);if((int)($_SERVER['CONTENT_LENGTH']??0)>13*1024*1024)return new WP_Error('size','Слишком большой запрос.',['status'=>413]);}return $result;},5,3);
+function ayl_browser_apply($id,$payload){$legacy=(string)get_user_meta($id,'_ayl_legacy_local_id',true);if(!$legacy||!is_array($payload)||($payload['owner']??'')!==$legacy)return new WP_Error('owner','Данные принадлежат другому профилю.',['status'=>409]);
+ $current=ayl_personal_read($id);$state=$current['state'];$state['bookmarks']=$state['bookmarks']??[];$count=0;
+ foreach($payload['bookmarks']??[] as $row){if(!is_array($row)||!isset($row['hash']))return new WP_Error('state','Некорректная закладка.',['status'=>400]);if(!in_array($row['hash'],array_column($state['bookmarks'],'hash'),true)){$state['bookmarks'][]=$row;$count++;}}
+ $local=$payload['state']??null;if($local){$local['bookmarks']=[];$valid=ayl_personal_validate($local);if(is_wp_error($valid))return $valid;foreach($local['favorites'] as $row)if(!in_array($row['url'],array_column($state['favorites'],'url'),true))$state['favorites'][]=$row;foreach($local['library']['categories'] as $cat)if(!in_array($cat['id'],array_column($state['library']['categories'],'id'),true))$state['library']['categories'][]=$cat;foreach((array)$local['library']['items'] as $url=>$entry)if(!isset($state['library']['items'][$url]))$state['library']['items'][$url]=$entry;}
+ $valid=ayl_personal_validate($state);if(is_wp_error($valid))return $valid;$result=ayl_personal_write($id,$current['revision'],$state);if(is_wp_error($result))return $result;
+ // Preserve the complete browser payload too, including conflicts and fields not used by this UI.
+ $hash=hash('sha256',wp_json_encode($payload));if(!get_user_meta($id,'_ayl_browser_snapshot_'.$hash,true))add_user_meta($id,'_ayl_browser_snapshot_'.$hash,wp_slash($payload),true);
+ return ['ok'=>true,'bookmarks_added'=>$count,'revision'=>$result['revision']];
+}
+add_action('rest_api_init',function(){
+ register_rest_route('agni/v1','/account/browser-transfer',['methods'=>'POST','permission_callback'=>fn($r)=>ayl_account_guard($r),'callback'=>fn($r)=>ayl_browser_apply(get_current_user_id(),$r['payload'])]);
+ register_rest_route('agni/v1','/account/browser-transfer-all',['methods'=>'POST','permission_callback'=>function($r){$guard=ayl_account_guard($r);return is_wp_error($guard)?$guard:current_user_can('manage_options');},'callback'=>function($r){$report=['accounts'=>0,'bookmarks_added'=>0];foreach($r['payloads']??[] as $payload){$users=get_users(['meta_key'=>'_ayl_legacy_local_id','meta_value'=>$payload['owner']??'invalid','number'=>1]);if(!$users)return new WP_Error('owner','Владелец не найден.',['status'=>409]);$result=ayl_browser_apply($users[0]->ID,$payload);if(is_wp_error($result))return $result;$report['accounts']++;$report['bookmarks_added']+=$result['bookmarks_added'];}return $report;}]);
+});
+add_action('template_redirect',function(){$path=trim(wp_parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH),'/');$base=trim((string)wp_parse_url(home_url('/'),PHP_URL_PATH),'/');if($base&&str_starts_with($path,$base.'/'))$path=substr($path,strlen($base)+1);if($path==='account-transfer'){status_header(200);get_header();echo '<main id="app" class="information-page"><h1>Перенос закладок</h1><div data-reader-profile></div></main>';get_footer();exit;}},0);

@@ -127,7 +127,7 @@ function safe_state_key($value): bool {
 function validate_state($state): void {
  if(!is_array($state)||!is_array($state['favorites']??null)||count($state['favorites'])>5000)api_fail(400,'Некорректный формат избранного');
  foreach($state['favorites'] as $row){
-  if(!is_array($row)||!safe_state_key($row['url']??null)||!is_string($row['text']??null)||strlen($row['text'])>1500000||!is_string($row['hash']??null)||!preg_match('~^\#(?:read|worlds|worlds-page|notebook)/[0-9]+(?:/[0-9]+){0,2}$~D',$row['hash']))api_fail(400,'Некорректная карточка');
+  if(!is_array($row)||!safe_state_key($row['url']??null)||!is_string($row['text']??null)||strlen($row['text'])>1500000||!is_string($row['hash']??null)||!preg_match('~^(?:\#(?:read|worlds|worlds-page|notebook)/[0-9]+(?:/[0-9]+){0,2}|\#collection/[0-9]+/post%3D[0-9]+)$~D',$row['hash']))api_fail(400,'Некорректная карточка');
   foreach(['book','title','date','coordinate','roman','navLabel','displayTitle'] as $key)if(isset($row[$key])&&(!is_string($row[$key])||strlen($row[$key])>10000))api_fail(400,'Некорректный заголовок карточки');
   if(isset($row['number'])&&(!is_string($row['number'])&&!is_int($row['number'])||strlen((string)$row['number'])>100))api_fail(400,'Некорректный номер параграфа');
   foreach(['formattedHTML','html'] as $key)if(isset($row[$key])&&(!is_string($row[$key])||strlen($row[$key])>1500000))api_fail(400,'Некорректное оформление карточки');
